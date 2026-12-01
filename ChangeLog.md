@@ -1,5 +1,11 @@
 # CHANGELOG FLUXPOS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.8.9
+
+- New (**the receipt of a delayed payment can be mailed**): with the "Reported" (delayed payment) button the invoice is validated without being paid, so it stays in status VALIDATED and the receipt screen showed no buttons at all - the "Send Ticket" button only appeared for fully paid (CLOSED) receipts. The "Send Ticket" button now also shows on the receipt screen of a validated but unpaid invoice (behind the existing `FLUXPOS_EMAIL_TEMPLATE_INVOICE` setup), so a customer who pays later can still receive the receipt by mail. Fully paid receipts behave exactly as before. `receipt.php` already renders a validated unpaid ticket correctly (with the "TEMPORARY RECEIPT" mention).
+- Service worker cache renewed (`fluxpos-offline-v23`).
+- Module version 1.8.9.
+
 ## 1.8.8
 
 - Fix (**the "..." button of the cart footer did nothing on mobile**): the popup with the other actions (`#ModalActions`) was rendered **inside** `.posleft`, and on the cart step of the mobile layout `.posleft` is `display: none` - a modal inside a hidden element can never be shown, so tapping "..." on a phone (or tablet below 1024px) did nothing. The same was true for the **line-edit popup** (`#ModalLineEdit`) that opens when a cart line is tapped. Both modals now live outside the product/cart columns (directly in the body, like the other modals of the screen), where `position: fixed` works on every step. On desktop nothing changes.
