@@ -1531,13 +1531,18 @@ if (empty($reshook)) {
 					}
 				}
 			}
-			if (getDolGlobalString('FLUXPOS_EMAIL_TEMPLATE_INVOICE') && getDolGlobalInt('FLUXPOS_EMAIL_TEMPLATE_INVOICE') > 0) {
-				$sectionwithinvoicelink .= ' <button id="buttonsend" type="button" onclick="SendTicket('.$placeid.')">'.$langs->trans('SendTicket').'</button>';
-			}
 
 			if ($remaintopay <= 0 && getDolGlobalString('FLUXPOS_AUTO_PRINT_TICKETS') && $action != "history") {
 				$sectionwithinvoicelink .= '<script type="text/javascript">console.log("Emulate click on #buttonprint"); $("#buttonprint").click();</script>';
 			}
+		}
+		// 1.8.9: a delayed payment validates the invoice without paying it (remain to pay > 0,
+		// status stays VALIDATED): no print buttons show and the receipt could not be mailed
+		// either. The "Send Ticket" button also shows then, so a customer who pays later can
+		// still receive the receipt by mail.
+		if (getDolGlobalString('FLUXPOS_EMAIL_TEMPLATE_INVOICE') && getDolGlobalInt('FLUXPOS_EMAIL_TEMPLATE_INVOICE') > 0
+			&& ($invoice->status == $invoice::STATUS_CLOSED || $invoice->status == $invoice::STATUS_VALIDATED)) {
+			$sectionwithinvoicelink .= ' <button id="buttonsend" type="button" onclick="SendTicket('.$placeid.')">'.$langs->trans('SendTicket').'</button>';
 		}
 	}
 }
