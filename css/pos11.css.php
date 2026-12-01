@@ -1097,6 +1097,15 @@ div#moreinfo, div#infowarehouse {
   to {top: 0; opacity: 1}
 }
 
+/* 1.8.8: on a phone the popup of the "..." button and of the line pad takes almost the
+   whole width: 40% of a phone screen leaves three cramped buttons */
+@media screen and (max-width: 767px) {
+	.modal-content.modalactions,
+	.modal-content.modallineedit {
+		width: 90%;
+	}
+}
+
 .block {
   display: block;
   width: 100%;
