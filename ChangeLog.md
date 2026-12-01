@@ -1,5 +1,12 @@
 # CHANGELOG FLUXPOS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.8.8
+
+- Fix (**the "..." button of the cart footer did nothing on mobile**): the popup with the other actions (`#ModalActions`) was rendered **inside** `.posleft`, and on the cart step of the mobile layout `.posleft` is `display: none` - a modal inside a hidden element can never be shown, so tapping "..." on a phone (or tablet below 1024px) did nothing. The same was true for the **line-edit popup** (`#ModalLineEdit`) that opens when a cart line is tapped. Both modals now live outside the product/cart columns (directly in the body, like the other modals of the screen), where `position: fixed` works on every step. On desktop nothing changes.
+- The two popups take almost the whole width on a phone now (40% of a phone screen left three cramped buttons).
+- Service worker cache renewed (`fluxpos-offline-v22`; the activate handler deletes every older cache, so terminals on v14-v21 renew cleanly).
+- Module version 1.8.8.
+
 ## 1.8.7
 
 - New (**a credit note of a receipt is a receipt**): trigger `BILL_CREATE` (new `core/triggers/interface_99_modFluxPos_FluxPosTriggers.class.php`, module part triggers enabled): a credit note made from a receipt (point of sale `takepos`), in the back office or by another module (e.g. webshop refunds), takes the point of sale and terminal of that receipt. Its number is given at validation, so it gets the receipt numbering (TakePOS mask) instead of the invoice numbering. Credit notes of invoices (customers with VAT number) are not touched. **Disable and enable the module** after the upload so the trigger is registered.

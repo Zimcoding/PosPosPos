@@ -2459,42 +2459,6 @@ if ($reshook == 0) {  //add buttons
 			$fluxposMenusOverflow[] = $menu;
 		}
 		?>
-			<?php if ($fluxposDisplayNumberpad != 'never' && $fluxposDisplayNumberpad != 'always') { ?>
-		<!-- Modal popup to edit a cart line: the contextual numberpad (qty / price / reduction,
-			 delete). It opens when a line of the cart is tapped and closes when a change is
-			 applied. The payment screen (pay.php) has its own pad. -->
-<div id="ModalLineEdit" class="modal">
-	<div class="modal-content modallineedit">
-		<div class="modal-header">
-			<span class="close" href="#" onclick="FluxPosCloseLineEdit();">&times;</span>
-			<h3><?php print $langs->trans("Modify"); ?></h3>
-		</div>
-		<div class="modal-body">
-			<div class="lineeditpad lineeditpopup">
-			<?php print $fluxposLineEditPadHtml; ?>
-			</div>
-		</div>
-	</div>
-</div>
-			<?php } ?>
-
-		<!-- Modal popup with all the other actions (hook-registered buttons included),
-			 opened from the "..." button of the cart footer -->
-<div id="ModalActions" class="modal">
-	<div class="modal-content modalactions">
-		<div class="modal-header">
-			<span class="close" href="#" onclick="document.getElementById('ModalActions').style.display = 'none';">&times;</span>
-			<h3><?php print $langs->trans("Actions"); ?></h3>
-		</div>
-		<div class="modal-body">
-			<?php
-			foreach ($fluxposMenusOverflow as $menu) {
-				print '<button type="button" class="actionbutton block" '.(empty($menu['style']) ? '' : 'style="'.dol_escape_htmltag($menu['style']).'"').' onclick="'.(empty($menu['action']) ? '' : $menu['action']).' document.getElementById(\'ModalActions\').style.display=\'none\';">'.$menu['title'].'</button>';
-			}
-			?>
-		</div>
-	</div>
-</div>
 
 		<!--  Show categories as a tab bar: one scrollable strip holding ALL the categories of the
 		     terminal (server rendered, historical DOM ids catdivN/catimgN/catdescN kept), with
@@ -2700,6 +2664,49 @@ if ($reshook == 0) {  //add buttons
 			</div>
 		</div>
 	</div><!-- /posmain -->
+
+		<!-- 1.8.8: the two modals opened from the cart live here, OUTSIDE .posleft (and
+		     outside .posmain): on the cart step of the mobile layout .posleft is
+		     display:none, and a modal inside a hidden element can never be shown - the
+		     "..." button of the cart footer did nothing on a phone (same for the
+		     line-edit popup of a tapped line). A position:fixed overlay works from
+		     anywhere in the body. -->
+			<?php if ($fluxposDisplayNumberpad != 'never' && $fluxposDisplayNumberpad != 'always') { ?>
+		<!-- Modal popup to edit a cart line: the contextual numberpad (qty / price / reduction,
+			 delete). It opens when a line of the cart is tapped and closes when a change is
+			 applied. The payment screen (pay.php) has its own pad. -->
+<div id="ModalLineEdit" class="modal">
+	<div class="modal-content modallineedit">
+		<div class="modal-header">
+			<span class="close" href="#" onclick="FluxPosCloseLineEdit();">&times;</span>
+			<h3><?php print $langs->trans("Modify"); ?></h3>
+		</div>
+		<div class="modal-body">
+			<div class="lineeditpad lineeditpopup">
+			<?php print $fluxposLineEditPadHtml; ?>
+			</div>
+		</div>
+	</div>
+</div>
+			<?php } ?>
+
+		<!-- Modal popup with all the other actions (hook-registered buttons included),
+			 opened from the "..." button of the cart footer -->
+<div id="ModalActions" class="modal">
+	<div class="modal-content modalactions">
+		<div class="modal-header">
+			<span class="close" href="#" onclick="document.getElementById('ModalActions').style.display = 'none';">&times;</span>
+			<h3><?php print $langs->trans("Actions"); ?></h3>
+		</div>
+		<div class="modal-body">
+			<?php
+			foreach ($fluxposMenusOverflow as $menu) {
+				print '<button type="button" class="actionbutton block" '.(empty($menu['style']) ? '' : 'style="'.dol_escape_htmltag($menu['style']).'"').' onclick="'.(empty($menu['action']) ? '' : $menu['action']).' document.getElementById(\'ModalActions\').style.display=\'none\';">'.$menu['title'].'</button>';
+			}
+			?>
+		</div>
+	</div>
+</div>
 
 </body>
 <?php
