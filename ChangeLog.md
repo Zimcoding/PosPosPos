@@ -1,5 +1,43 @@
 # CHANGELOG FLUXPOS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.8.7
+
+- New (**a credit note of a receipt is a receipt**): trigger `BILL_CREATE` (new `core/triggers/interface_99_modFluxPos_FluxPosTriggers.class.php`, module part triggers enabled): a credit note made from a receipt (point of sale `takepos`), in the back office or by another module (e.g. webshop refunds), takes the point of sale and terminal of that receipt. Its number is given at validation, so it gets the receipt numbering (TakePOS mask) instead of the invoice numbering. Credit notes of invoices (customers with VAT number) are not touched. **Disable and enable the module** after the upload so the trigger is registered.
+- Service worker cache renewed (`fluxpos-offline-v21`).
+- Module version 1.8.7.
+
+## 1.8.6
+
+- New (**the FluxPos numbering setting wins**): the receipt numbering is set in the FluxPos setup again. Choosing a numbering module or saving the mask there copies it into the TakePOS numbering constants that Dolibarr core uses for every receipt (`TAKEPOS_REF_ADDON`, `TAKEPOS_REF_UNIVERSAL_MASK`): FluxPos receipts, webshop receipts and back-office validation all follow it. `mod_fluxpos_ref_simple` maps to `mod_takepos_ref_simple`, `mod_fluxpos_ref_universal` to `mod_takepos_ref_universal`. New `fluxposCopyNumberingToTakePOS()` in `lib/fluxpos.lib.php`, also run when the module is enabled.
+- Safety: nothing is copied while no FluxPos numbering module was ever chosen, and an empty FluxPos mask never overwrites the TakePOS mask.
+- A change made in the TakePOS setup is overwritten at the next save in the FluxPos setup (the setup page says so).
+- Service worker cache renewed (`fluxpos-offline-v20`).
+- Module version 1.8.6.
+
+## 1.8.5
+
+- New (**receipt or invoice by the customer, same rule as the webshop**): a sale for a customer **without VAT number** is a receipt (`module_source = 'takepos'`, TakePOS numbering); a customer **with VAT number** gets a normal invoice (`module_source = 'fluxpos'`, invoice numbering, e.g. for Peppol). New `fluxposSaleSource()` / `fluxposApplySaleSource()` in `lib/fluxpos.lib.php`. The rule is applied when a sale is created (till, offline sync, split, credit note), when the customer is changed on the till, and once more just before the till validates the sale.
+- A sale validated in the **back office** is numbered by what is stored on it: the customer chosen on the till decides. If you change the customer on the invoice card in the back office, the receipt/invoice choice does not follow; set the customer on the till, or change "Point of sale" on the invoice card too.
+- `update_1.8.4.sql`: only open tickets of customers without VAT number are converted to `takepos`.
+- Service worker cache renewed (`fluxpos-offline-v19`).
+- Module version 1.8.5.
+
+## 1.8.4
+
+- Change (**receipt numbers also when a FluxPos sale is validated in the back office**): 1.8.3 only numbered sales paid on the till; a FluxPos invoice validated on the Dolibarr invoice card (e.g. custom products) still got the normal invoice number, because Dolibarr core only uses a POS numbering for `module_source = 'takepos'` and has no hook there. FluxPos sales are now saved with `module_source = 'takepos'` (receipts, credit notes, split tickets, offline sync), so Dolibarr core gives them the **TakePOS numbering module and mask** everywhere: till and back office, one series.
+- Removed: the forced FluxPos numbering of 1.8.3 (`fluxposValidate()`); FluxPos calls `validate()` as before. The FluxPos numbering modules in the FluxPos setup are no longer used for sales; the setup page says so and links to the TakePOS setup.
+- Every check on the point of sale accepts both `fluxpos` (older sales) and `takepos`. Note: FluxPos and TakePOS sales can no longer be told apart by `module_source`; modules that count TakePOS sales (cash control, cash book) now count FluxPos sales too.
+- `update_1.8.4.sql`: open tickets (drafts) of older versions are converted to `takepos`; validated sales keep `fluxpos`. **Disable and enable the module after the upload** so the script runs.
+- Service worker cache renewed (`fluxpos-offline-v18`).
+- Module version 1.8.4.
+
+## 1.8.3
+
+- Fix (**FluxPos sales were numbered as invoices instead of receipts**): Dolibarr core only uses a POS numbering module for invoices with `module_source = 'takepos'` (`Facture::getNextNumRef`); every other invoice, FluxPos sales included, got the normal invoice numbering (`FACTURE_ADDON`). The numbering module chosen in the FluxPos setup (`FLUXPOS_REF_ADDON`, and its mask) was only used for the example on the setup page. FluxPos now computes the number itself with that module and passes it to `validate()` as forced number (new `fluxposValidate()` in `lib/fluxpos.lib.php`), for receipts and credit notes, online (invoice.php) and offline sync (ajax.php). If the numbering module gives no number (for example the universal mask is empty), the sale is refused with "Not configured (FluxPos numbering module)" instead of silently getting an invoice number.
+- Note: the active module is the one shown as activated in the FluxPos setup (default "simple", prefix TC). Check it before the first sale after the upgrade.
+- Service worker cache renewed (`fluxpos-offline-v17`).
+- Module version 1.8.3.
+
 ## 1.8.2
 
 - Fix (**in mobile mode the text of the not-selected tab was not visible**): the step navigation took the text color of the theme header ("text of the header menu" - white on a dark header). On the light background of the step navigation that white label disappeared, only the selected tab stayed readable. The step tabs now use fixed readable colors (dark text, the selected tab on a light grey background), independent of the theme; the same colors are also in the critical inline layout, so an old stylesheet copy cannot bring the problem back.

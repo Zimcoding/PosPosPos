@@ -68,7 +68,7 @@ class modFluxPos extends DolibarrModules
 		$this->descriptionlong = "Point Of Sales (compliant with touch screen), offline capable";
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.8.2';
+		$this->version = '1.8.7';
 		// Key used in llx_const table to save module status enabled/disabled (where FLUXPOS is value of property name of module in uppercase)
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		// Name of image file used for this module.
@@ -81,7 +81,7 @@ class modFluxPos extends DolibarrModules
 		// for specific path of parts (eg: /fluxpos/core/modules/barcode)
 		// for specific css file (eg: /fluxpos/css/fluxpos.css.php)
 		$this->module_parts = array(
-			'triggers' => 0, // Set this to 1 if module has its own trigger directory (core/triggers)
+			'triggers' => 1, // Own trigger directory (core/triggers): a credit note of a receipt is a receipt
 			'login' => 0, // Set this to 1 if module has its own login method file (core/login)
 			'substitutions' => 0, // Set this to 1 if module has its own substitution function file (core/substitutions)
 			'menus' => 0, // Set this to 1 if module has its own menus handler directory (core/menus)
@@ -201,6 +201,11 @@ class modFluxPos extends DolibarrModules
 		// equivalent (prefix per key: TAKEPOS_(len 8) and CASHDESK_(len 9)) when
 		// the matching new constant does not exist yet for that entity.
 		$this->importLegacyTakePosConstants();
+
+		// The FluxPos numbering setup wins: copy it into the TakePOS numbering that Dolibarr core uses
+		// (only when a FluxPos numbering module was chosen; an empty mask is never copied)
+		require_once __DIR__.'/../../lib/fluxpos.lib.php';
+		fluxposCopyNumberingToTakePOS($this->db);
 
 		// Default customer for Point of sale
 		if (!getDolGlobalInt('FLUXPOS_ID_THIRDPARTY1')) {	// If a customer has already been set into the FluxPos setup page

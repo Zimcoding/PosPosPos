@@ -41,6 +41,7 @@ if (!defined('NOBROWSERNOTIF')) {
 
 // Load Dolibarr environment
 require_once __DIR__.'/../mainenv.php'; // Load $user and permissions
+require_once __DIR__.'/../lib/fluxpos.lib.php';	// fluxposSaleSource(): receipt or invoice
 /**
  * @var Conf $conf
  * @var DoliDB $db
@@ -459,7 +460,7 @@ function fluxposPlaceTicket($place, $socid, $create)
 	}
 	$dolnowtzuserrel = dol_now('tzuserrel');	// If user is 02 january 22:00, we want to store '02 january'
 	$invoice->date = dol_mktime(0, 0, 0, (int) dol_print_date($dolnowtzuserrel, '%m', 'gmt'), (int) dol_print_date($dolnowtzuserrel, '%d', 'gmt'), (int) dol_print_date($dolnowtzuserrel, '%Y', 'gmt'), 'tzserver');
-	$invoice->module_source = 'fluxpos';
+	$invoice->module_source = fluxposSaleSource($db, $invoice->socid);	// Customer with VAT number: invoice ('fluxpos'), without: receipt ('takepos', TakePOS numbering)
 	$invoice->pos_source = $fluxposterminal;
 	$invoice->entity = !empty($_SESSION["fluxposinvoiceentity"]) ? $_SESSION["fluxposinvoiceentity"] : $conf->entity;
 
@@ -827,7 +828,7 @@ function fluxposCloseTicketLines($place, $ticket, $soldlines)
 	}
 
 	$invoice = new Facture($db);
-	if ($invoice->fetch($ticketid) <= 0 || $invoice->status != Facture::STATUS_DRAFT || $invoice->module_source != 'fluxpos') {
+	if ($invoice->fetch($ticketid) <= 0 || $invoice->status != Facture::STATUS_DRAFT || !in_array($invoice->module_source, array('fluxpos', 'takepos'))) {
 		return 'The open ticket of this sale was already closed elsewhere: check that it was not paid twice';
 	}
 	$customer = new Societe($db);
@@ -964,6 +965,8 @@ function fluxposValidateAndPay($invoice, $payments, $fluxposterminal, &$validate
 	// Validation of the draft invoice: the invoice number is attributed here by the
 	// numbering module (same rules as invoice.php for the stock changes)
 	if ($invoice->status == Facture::STATUS_DRAFT) {
+		// Receipt or invoice by the current customer (VAT number = invoice), before the number is given
+		fluxposApplySaleSource($db, $invoice);
 		$constantforkey = 'FLUXPOS_NO_DECREASE_STOCK'.$fluxposterminal;
 		$allowstockchange = (getDolGlobalString($constantforkey) != "1");
 
@@ -1284,7 +1287,7 @@ function fluxposSyncOfflineSale($saleuid, $place, $lines, $socid, $payments, $da
 	$yearuser = dol_print_date($dolnowtzuserrel, '%Y', 'gmt');
 	$invoice->date = dol_mktime(0, 0, 0, (int) $monthuser, (int) $dayuser, (int) $yearuser, 'tzserver');
 
-	$invoice->module_source = 'fluxpos';
+	$invoice->module_source = fluxposSaleSource($db, $invoice->socid);	// Customer with VAT number: invoice ('fluxpos'), without: receipt ('takepos', TakePOS numbering)
 	$invoice->pos_source = $fluxposterminal;
 	$invoice->entity = !empty($_SESSION["fluxposinvoiceentity"]) ? $_SESSION["fluxposinvoiceentity"] : $conf->entity;
 
@@ -1937,7 +1940,7 @@ if ($action == 'getProducts' && $user->hasRight('fluxpos', 'run')) {
 			$yearuserSetCust = dol_print_date($dolnowtzuserrel, '%Y', 'gmt');
 			$invoiceSetCust->date = dol_mktime(0, 0, 0, (int) $monthuserSetCust, (int) $dayuserSetCust, (int) $yearuserSetCust, 'tzserver');
 
-			$invoiceSetCust->module_source = 'fluxpos';
+			$invoiceSetCust->module_source = fluxposSaleSource($db, $invoiceSetCust->socid);	// Customer with VAT number: invoice ('fluxpos'), without: receipt ('takepos', TakePOS numbering)
 			$invoiceSetCust->pos_source = $termSetCust;
 			$invoiceSetCust->entity = !empty($_SESSION["fluxposinvoiceentity"]) ? $_SESSION["fluxposinvoiceentity"] : $conf->entity;
 
@@ -1956,7 +1959,7 @@ if ($action == 'getProducts' && $user->hasRight('fluxpos', 'run')) {
 		if ($placeidSetCust > 0) {
 			// Guard on the status: a sale that is not an open draft anymore (validated
 			// or paid first, then the connection returned) cannot get another customer
-			$sqlSetCust = "UPDATE ".MAIN_DB_PREFIX."facture SET fk_soc = ".((int) $idcustomerSetCust);
+			$sqlSetCust = "UPDATE ".MAIN_DB_PREFIX."facture SET fk_soc = ".((int) $idcustomerSetCust).", module_source = '".$db->escape(fluxposSaleSource($db, $idcustomerSetCust))."'";	// new customer: receipt or invoice again
 			$sqlSetCust .= " WHERE rowid = ".((int) $placeidSetCust)." AND fk_statut = ".Facture::STATUS_DRAFT;
 			$resqlSetCust = $db->query($sqlSetCust);
 			if ($resqlSetCust && $db->affected_rows($resqlSetCust) > 0) {

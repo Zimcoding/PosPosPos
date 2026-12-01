@@ -119,9 +119,12 @@ if ($action == 'set') {
 	if ($res <= 0) {
 		$error++;
 	}
+	// The FluxPos numbering wins: copy it into the TakePOS numbering that Dolibarr core uses
+	fluxposCopyNumberingToTakePOS($db);
 } elseif ($action == 'setrefmod') {
 	$value = GETPOST('value', 'alpha');
 	dolibarr_set_const($db, "FLUXPOS_REF_ADDON", $value, 'chaine', 0, '', $conf->entity);
+	fluxposCopyNumberingToTakePOS($db);
 }
 
 if ($action != '') {
@@ -162,6 +165,9 @@ print dol_get_fiche_head($head, 'setup', 'FluxPos', -1, 'cash-register');
 $now = dol_now();
 $dirmodels = array_merge(array('/'), (array) $conf->modules_parts['models']);
 
+// Since 1.8.4 FluxPos receipts are saved as 'takepos': Dolibarr core numbers them with the TakePOS numbering module.
+// Since 1.8.6 the module and mask chosen below are copied into the TakePOS numbering (fluxposCopyNumberingToTakePOS).
+print info_admin($langs->trans('FluxPosNumberingByTakePOS', DOL_URL_ROOT.'/takepos/admin/setup.php'), 0, 0, 'warning');
 print load_fiche_titre($langs->trans('CashDeskRefNumberingModules'), '', '');
 
 print '<div class="div-table-responsive-no-min">'; // You can use div-table-responsive-no-min if you don't need reserved height for your table

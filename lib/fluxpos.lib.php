@@ -115,3 +115,82 @@ function fluxposEnabledTerminals()
 	}
 	return $result;
 }
+
+/**
+ * Receipt or invoice: the point of sale (module_source) to store on a FluxPos sale, same rule as the webshop.
+ * - customer WITHOUT VAT number: 'takepos' = receipt. Dolibarr core numbers 'takepos' sales with the
+ *   TakePOS numbering module and mask (TakePOS setup), on the till and in the back office.
+ * - customer WITH VAT number: 'fluxpos' = invoice. Dolibarr core uses the normal invoice numbering (Peppol).
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	int		$socid	Customer of the sale
+ * @return	string			'takepos' or 'fluxpos'
+ */
+function fluxposSaleSource($db, $socid)
+{
+	$socid = (int) $socid;
+	if ($socid > 0) {
+		$resql = $db->query("SELECT tva_intra FROM ".MAIN_DB_PREFIX."societe WHERE rowid = ".$socid);
+		if ($resql && ($obj = $db->fetch_object($resql)) && trim((string) $obj->tva_intra) !== '') {
+			return 'fluxpos';
+		}
+	}
+
+	return 'takepos';
+}
+
+/**
+ * Put the receipt/invoice rule right on a draft sale just before it is validated
+ * (its customer may have changed since the sale was created).
+ *
+ * @param	DoliDB	$db			Database handler
+ * @param	Facture	$invoice	Draft sale
+ * @return	void
+ */
+function fluxposApplySaleSource($db, $invoice)
+{
+	if ((int) $invoice->status != Facture::STATUS_DRAFT || !in_array($invoice->module_source, array('fluxpos', 'takepos'))) {
+		return;
+	}
+	$source = fluxposSaleSource($db, $invoice->socid);
+	if ($source != $invoice->module_source) {
+		$db->query("UPDATE ".MAIN_DB_PREFIX."facture SET module_source = '".$db->escape($source)."' WHERE rowid = ".((int) $invoice->id));
+		dol_syslog(__FUNCTION__." sale ".$invoice->id." customer ".$invoice->socid." point of sale ".$invoice->module_source." -> ".$source, LOG_DEBUG);
+		$invoice->module_source = $source;
+	}
+}
+
+/**
+ * The FluxPos numbering setup is the one to edit: copy it into the TakePOS numbering constants.
+ * Dolibarr core numbers every 'takepos' sale (FluxPos receipts, webshop receipts, back-office validation) with
+ * TAKEPOS_REF_ADDON and TAKEPOS_REF_UNIVERSAL_MASK, so copying them makes the FluxPos setting win everywhere.
+ * Nothing is copied while no FluxPos numbering module was chosen, and an empty mask never overwrites the TakePOS one.
+ *
+ * @param	DoliDB	$db		Database handler
+ * @return	int				1 copied, 0 nothing to copy, -1 error
+ */
+function fluxposCopyNumberingToTakePOS($db)
+{
+	global $conf;
+
+	$addon = getDolGlobalString('FLUXPOS_REF_ADDON');
+	if (!preg_match('/^mod_(?:fluxpos|takepos)_ref_(\w+)$/', $addon, $reg)) {
+		return 0;
+	}
+	$target = 'mod_takepos_ref_'.$reg[1];
+	if (!file_exists(DOL_DOCUMENT_ROOT.'/core/modules/takepos/'.$target.'.php')) {
+		dol_syslog(__FUNCTION__." no TakePOS numbering module ".$target." in Dolibarr core", LOG_WARNING);
+		return -1;
+	}
+	if ($reg[1] == 'universal') {
+		$mask = getDolGlobalString('FLUXPOS_REF_UNIVERSAL_MASK');
+		if ($mask === '') {
+			return 0;
+		}
+		dolibarr_set_const($db, 'TAKEPOS_REF_UNIVERSAL_MASK', $mask, 'chaine', 0, '', $conf->entity);
+	}
+	dolibarr_set_const($db, 'TAKEPOS_REF_ADDON', $target, 'chaine', 0, '', $conf->entity);
+	dol_syslog(__FUNCTION__." TAKEPOS_REF_ADDON = ".$target.($reg[1] == 'universal' ? ", mask ".getDolGlobalString('FLUXPOS_REF_UNIVERSAL_MASK') : ''), LOG_INFO);
+
+	return 1;
+}
