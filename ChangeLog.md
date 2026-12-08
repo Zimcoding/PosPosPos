@@ -1,3 +1,9 @@
+## 1.8.13
+
+- Fix (**blank screen when saving the QR image upload**): the save of the setup form died with a fatal error when a QR image was uploaded - `files.lib.php` (where `dol_mkdir`, `dol_delete_file` and `dol_move_uploaded_file` live) is not loaded by the Dolibarr environment by default and was never included by the setup page. It is required now.
+- Service worker cache renewed (`fluxpos-offline-v27`).
+- Module version 1.8.13.
+
 ## 1.8.12
 
 - New (**QR code per terminal**): the payment modes that show the QR code can be set per terminal now. The setting moved to the page of each terminal (**FluxPos - Terminals**) as a dropdown of the payment modes of the database (replaces the typed comma-separated list in the setup). A list saved on a terminal applies to that terminal only; an empty list on a terminal falls back to the list of the general setup, which is also a dropdown now.
