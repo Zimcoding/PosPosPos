@@ -90,6 +90,8 @@ if ($action == 'set') {
 	$res = dolibarr_set_const($db, "FLUXPOS_NUM_TERMINALS", GETPOST('FLUXPOS_NUM_TERMINALS', 'alpha'), 'chaine', 0, '', $conf->entity);
 	$res = dolibarr_set_const($db, "FLUXPOS_ADDON", GETPOST('FLUXPOS_ADDON', 'alpha'), 'int', 0, '', $conf->entity);
 	$res = dolibarr_set_const($db, "FLUXPOS_EMAIL_TEMPLATE_INVOICE", GETPOST('FLUXPOS_EMAIL_TEMPLATE_INVOICE', 'alpha'), 'chaine', 0, '', $conf->entity);
+	$res = dolibarr_set_const($db, "FLUXPOS_QRCODE_PAYMENT_MODES", GETPOST('FLUXPOS_QRCODE_PAYMENT_MODES', 'alpha'), 'chaine', 0, '', $conf->entity);
+	$res = dolibarr_set_const($db, "FLUXPOS_QRCODE_IMAGE", GETPOST('FLUXPOS_QRCODE_IMAGE', 'alpha'), 'chaine', 0, '', $conf->entity);
 	if (getDolGlobalInt('FLUXPOS_ENABLE_SUMUP')) {
 		$res = dolibarr_set_const($db, "FLUXPOS_SUMUP_AFFILIATE", GETPOST('FLUXPOS_SUMUP_AFFILIATE', 'alpha'), 'chaine', 0, '', $conf->entity);
 		$res = dolibarr_set_const($db, "FLUXPOS_SUMUP_APPID", GETPOST('FLUXPOS_SUMUP_APPID', 'alpha'), 'chaine', 0, '', $conf->entity);
@@ -404,6 +406,19 @@ print '<tr class="oddeven"><td>';
 print $langs->trans('AllowDelayedPayment');
 print '<td>';
 print ajax_constantonoff("FLUXPOS_DELAYED_PAYMENT", array(), $conf->entity, 0, 0, 1, 0);
+print "</td></tr>\n";
+
+// QR code shown when a payment mode is clicked (1.8.10)
+print '<tr class="oddeven"><td>';
+print $form->textwithpicto($langs->trans('QrCodeOnPayment'), $langs->trans('QrCodeOnPaymentDesc'));
+print '<td>';
+print '<input type="text" name="FLUXPOS_QRCODE_PAYMENT_MODES" value="'.dol_escape_htmltag(getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES')).'" placeholder="CB, QRI">';
+print "</td></tr>\n";
+
+print '<tr class="oddeven"><td>';
+print $form->textwithpicto($langs->trans('QrCodeImage'), $langs->trans('QrCodeImageDesc'));
+print '<td>';
+print '<input type="text" name="FLUXPOS_QRCODE_IMAGE" value="'.dol_escape_htmltag(getDolGlobalString('FLUXPOS_QRCODE_IMAGE')).'">';
 print "</td></tr>\n";
 
 // Show price without vat

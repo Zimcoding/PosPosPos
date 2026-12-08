@@ -363,9 +363,16 @@ if (!getDolGlobalInt("FLUXPOS_NUMPAD")) {
 		$('.change2').addClass('colorwhite');
 	}
 
-	function Validate(payment)
+	function Validate(payment, fromQr)
 	{
 		console.log("Launch Validate");
+
+		// 1.8.10: a payment mode configured in FLUXPOS_QRCODE_PAYMENT_MODES first shows the
+		// fixed QR code for the customer to scan and pay; the payment is booked on confirm.
+		if (!fromQr && window.fluxposQrModes && window.fluxposQrModes.indexOf(payment) >= 0) {
+			showFluxPosQr(payment);
+			return true;
+		}
 
 		var invoiceid = <?php echo($invoiceid > 0 ? $invoiceid : 0); ?>;
 		var accountid = $("#selectaccountid").val();
@@ -813,6 +820,67 @@ if ($fluxposPreselectedPay != '') { ?>
 	}
 })();
 </script>
+<?php } ?>
+
+<?php
+// 1.8.10: a payment mode configured in FLUXPOS_QRCODE_PAYMENT_MODES shows a fixed QR code
+// (SVG or PNG file, FLUXPOS_QRCODE_IMAGE) for the customer to scan and pay with his banking
+// app; the operator books the payment only after confirming.
+$fluxposQrModes = array();
+$fluxposQrImageUrl = '';
+if (getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES') && getDolGlobalString('FLUXPOS_QRCODE_IMAGE')) {
+	$fluxposQrImageUrl = trim((string) getDolGlobalString('FLUXPOS_QRCODE_IMAGE'));
+	if (!preg_match('#^https?://#i', $fluxposQrImageUrl) && strpos($fluxposQrImageUrl, '/') !== 0) {
+		$fluxposQrImageUrl = dol_buildpath('fluxpos/'.$fluxposQrImageUrl, 1);
+	}
+	foreach (explode(',', getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES')) as $fluxposQrCode) {
+		$fluxposQrCode = trim($fluxposQrCode);
+		if ($fluxposQrCode !== '') {
+			$fluxposQrModes[] = $fluxposQrCode;
+		}
+	}
+}
+if (!empty($fluxposQrModes)) { ?>
+<script type="text/javascript">
+var fluxposQrModes = <?php echo json_encode($fluxposQrModes); ?>;
+var fluxposQrImageUrl = '<?php echo dol_escape_js($fluxposQrImageUrl); ?>';
+var fluxposQrPending = '';
+
+function showFluxPosQr(payment)
+{
+	fluxposQrPending = payment;
+	document.getElementById('fluxposqrimg').src = fluxposQrImageUrl;
+	var amount = document.getElementById('change1') ? document.getElementById('change1').value : '';
+	document.getElementById('fluxposqramount').innerHTML = (typeof pricejs === 'function' ? pricejs(parseFloat(amount), 'MT') : amount);
+	document.getElementById('fluxposqrmask').style.display = 'flex';
+}
+
+function hideFluxPosQr()
+{
+	fluxposQrPending = '';
+	document.getElementById('fluxposqrmask').style.display = 'none';
+}
+
+function validateFluxPosQr()
+{
+	var payment = fluxposQrPending;
+	hideFluxPosQr();
+	if (payment !== '') {
+		Validate(payment, true);
+	}
+}
+</script>
+<div id="fluxposqrmask" style="display: none; position: fixed; z-index: 99999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); align-items: center; justify-content: center;">
+	<div style="background-color: #fff; color: #222; border-radius: 8px; padding: 16px; text-align: center; max-width: 90%;">
+		<div style="font-weight: bold; font-size: 1.4em; margin-bottom: 8px;"><?php echo $langs->trans('ScanToPay'); ?></div>
+		<img id="fluxposqrimg" src="" alt="QR" style="width: min(70vmin, 400px); height: auto;">
+		<div id="fluxposqramount" style="font-size: 1.2em; margin: 8px 0;"></div>
+		<div>
+			<button type="button" class="calcbutton2" onclick="validateFluxPosQr();"><?php echo $langs->trans('Validate'); ?></button>
+			<button type="button" class="calcbutton2" style="background-color: #a7333a;" onclick="hideFluxPosQr();"><?php echo $langs->trans('Close'); ?></button>
+		</div>
+	</div>
+</div>
 <?php } ?>
 
 </body>
