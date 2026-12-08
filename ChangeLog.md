@@ -1,5 +1,11 @@
 # CHANGELOG FLUXPOS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.8.10
+
+- New (**QR code on payment**): two new settings. **QR code on payment**: a comma-separated list of payment mode codes (e.g. `CB`, `QRI`) - clicking such a payment mode (cart footer button or a button on the payment screen) first shows a fixed QR code for the customer to scan and pay with his banking app; the payment is only recorded after the operator confirms (Validate). **QR code image**: the fixed SVG or PNG file to show - a full URL, an absolute path, or a file name relative to the FluxPos module directory (e.g. `myqr.png` uploaded next to the module files). Leave the list empty to disable. Works online and in the offline flow (the payment is booked as usual after confirmation).
+- Service worker cache renewed (`fluxpos-offline-v24`).
+- Module version 1.8.10.
+
 ## 1.8.9
 
 - New (**the receipt of a delayed payment can be mailed**): with the "Reported" (delayed payment) button the invoice is validated without being paid, so it stays in status VALIDATED and the receipt screen showed no buttons at all - the "Send Ticket" button only appeared for fully paid (CLOSED) receipts. The "Send Ticket" button now also shows on the receipt screen of a validated but unpaid invoice (behind the existing `FLUXPOS_EMAIL_TEMPLATE_INVOICE` setup), so a customer who pays later can still receive the receipt by mail. Fully paid receipts behave exactly as before. `receipt.php` already renders a validated unpaid ticket correctly (with the "TEMPORARY RECEIPT" mention).

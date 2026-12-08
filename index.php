@@ -1644,7 +1644,13 @@ function DirectPayment(){
  * FLUXPOS_PAYMENT_MODE_DIRECT<term> is on. The "More" button keeps CloseBill(), the
  * pad of pay.php stays reachable for a split payment or another amount.
  */
-function CloseBillDirect(paycode) {
+function CloseBillDirect(paycode, fromQr) {
+	// 1.8.10: a payment mode configured in FLUXPOS_QRCODE_PAYMENT_MODES first shows the
+	// fixed QR code for the customer to scan and pay; the payment is booked on confirm.
+	if (!fromQr && window.fluxposQrModes && window.fluxposQrModes.indexOf(paycode) >= 0) {
+		FluxPosShowQr(paycode, function () { CloseBillDirect(paycode, true); });
+		return;
+	}
 	if (typeof FluxPosOffline != 'undefined' && FluxPosOffline.isOffline()) {
 		if ($('#offlinecart').val() == '1' && ($('#invoiceid').val() || '') == '') {
 			// Offline: pay the full sale with this mode, the payment and the invoice
@@ -2707,6 +2713,57 @@ if ($reshook == 0) {  //add buttons
 		</div>
 	</div>
 </div>
+
+		<!-- 1.8.10: modal with the fixed QR code (FLUXPOS_QRCODE_IMAGE) shown when a payment
+			 mode configured in FLUXPOS_QRCODE_PAYMENT_MODES is clicked (direct pay buttons of
+			 the cart footer). The payment is booked only after "Validate" (customer scanned). -->
+<div id="ModalQrPayment" class="modal">
+	<div class="modal-content modalqrcode">
+		<div class="modal-header">
+			<span class="close" href="#" onclick="document.getElementById('ModalQrPayment').style.display = 'none';">&times;</span>
+			<h3><?php print $langs->trans("ScanToPay"); ?></h3>
+		</div>
+		<div class="modal-body">
+			<img id="fluxposqrimg" src="" alt="QR" style="max-width: 100%; height: auto;">
+			<div id="fluxposqramount" class="fluxposqramount"></div>
+			<button type="button" class="block" onclick="FluxPosValidateQr();"><?php print $langs->trans("Validate"); ?></button>
+		</div>
+	</div>
+</div>
+<?php if (getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES') && getDolGlobalString('FLUXPOS_QRCODE_IMAGE')) {
+	$fluxposQrImageUrl = trim((string) getDolGlobalString('FLUXPOS_QRCODE_IMAGE'));
+	if (!preg_match('#^https?://#i', $fluxposQrImageUrl) && strpos($fluxposQrImageUrl, '/') !== 0) {
+		$fluxposQrImageUrl = dol_buildpath('fluxpos/'.$fluxposQrImageUrl, 1);
+	}
+	$fluxposQrModes = array();
+	foreach (explode(',', getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES')) as $fluxposQrCode) {
+		$fluxposQrCode = trim($fluxposQrCode);
+		if ($fluxposQrCode !== '') {
+			$fluxposQrModes[] = $fluxposQrCode;
+		}
+	} ?>
+<script type="text/javascript">
+var fluxposQrModes = <?php echo json_encode($fluxposQrModes); ?>;
+var fluxposQrImageUrl = '<?php echo dol_escape_js($fluxposQrImageUrl); ?>';
+var fluxposQrAfterScan = null;
+
+function FluxPosShowQr(paycode, callback)
+{
+	fluxposQrAfterScan = callback || null;
+	document.getElementById('fluxposqrimg').src = fluxposQrImageUrl;
+	document.getElementById('fluxposqramount').textContent = document.getElementById('carttotalvalue') ? document.getElementById('carttotalvalue').textContent : '';
+	ModalBox('ModalQrPayment');
+}
+
+function FluxPosValidateQr()
+{
+	document.getElementById('ModalQrPayment').style.display = 'none';
+	var callback = fluxposQrAfterScan;
+	fluxposQrAfterScan = null;
+	if (callback) { callback(); }
+}
+</script>
+<?php } ?>
 
 </body>
 <?php
