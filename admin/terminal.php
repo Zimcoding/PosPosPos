@@ -167,6 +167,12 @@ if (GETPOST('action', 'alpha') == 'set') {
 		$res = dolibarr_set_const($db, 'FLUXPOS_PAYMENT_MODE_DIRECT'.$terminaltouse, (GETPOST('FLUXPOS_PAYMENT_MODE_DIRECT'.$terminaltouse, 'alpha') ? 1 : 0), 'chaine', 0, '', $conf->entity);
 	}
 
+	// 1.8.12: the payment modes that show the QR code on THIS terminal (empty = the
+	// general setup applies). The multiselect posts nothing when everything is
+	// deselected, so the constant is saved unconditionally with the action=set of this form.
+	$fluxposQrTerminalModes = array_values(array_filter(preg_replace('/[^A-Za-z0-9_-]/', '', (array) GETPOST('FLUXPOS_QRCODE_PAYMENT_MODES'.$terminaltouse, 'array')), 'strlen'));
+	$res = dolibarr_set_const($db, 'FLUXPOS_QRCODE_PAYMENT_MODES'.$terminaltouse, implode(',', $fluxposQrTerminalModes), 'chaine', 0, '', $conf->entity);
+
 	dol_syslog("admin/terminal.php: level ".GETPOST('level', 'alpha'));
 
 	if (!($res > 0)) {
@@ -403,6 +409,19 @@ print '<td>';
 $fluxposPBDirectVal = (int) getDolGlobalString('FLUXPOS_PAYMENT_MODE_DIRECT'.$terminaltouse, '1');
 print $form->selectyesno('FLUXPOS_PAYMENT_MODE_DIRECT'.$terminaltouse, $fluxposPBDirectVal, 1);
 print '<span class="opacitymedium">'.dol_escape_htmltag($langs->trans('FluxPosPaymentModeDirectDesc')).'</span>';
+print '</td></tr>';
+
+// 1.8.12: the payment modes that show the QR code on this terminal
+print '<tr class="oddeven"><td>'.$langs->trans('QrCodeOnPayment').'</td>';
+print '<td>';
+$fluxposQrArray = array();
+foreach ($paiements as $modep) {
+	$fluxposQrLabel = $langs->trans("PaymentTypeShort".$modep->code);
+	$fluxposQrArray[$modep->code] = ($fluxposQrLabel != "PaymentTypeShort".$modep->code ? $fluxposQrLabel : $modep->label);
+}
+$fluxposQrSelected = explode(',', getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES'.$terminaltouse));
+print $form->multiselectarray('FLUXPOS_QRCODE_PAYMENT_MODES'.$terminaltouse, $fluxposQrArray, $fluxposQrSelected, 0, 0, 'minwidth300', 0, '100%');
+print '<span class="opacitymedium">'.dol_escape_htmltag($langs->trans('FluxPosQrCodeTerminalDesc')).'</span>';
 print '</td></tr>';
 
 // Numbering module (TODO When this is used ?)

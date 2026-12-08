@@ -288,7 +288,13 @@ SortProductModeBestSales=Best sellers (last 90 days)
 FluxPosNumberingByTakePOS=Same rule as the webshop: a FluxPos sale for a customer <b>without VAT number</b> is a receipt (point of sale TakePOS), a customer <b>with VAT number</b> gets a normal invoice (invoice numbering). Receipts are numbered by the numbering module and mask chosen <b>below</b>: saving them here copies them into the <a href="%s">TakePOS numbering</a> that Dolibarr uses, so they also apply to the webshop receipts and to validation in the back office. Do not change the numbering in the TakePOS setup: the next save here overwrites it.
 
 QrCodeOnPayment=QR code on payment
-QrCodeOnPaymentDesc=Comma-separated list of payment mode codes (e.g. CB, QRI) that show a QR code when their button is clicked on the payment screen or the cart footer. The customer scans the QR code and pays with his banking app; the payment is only recorded after you confirm. Leave empty to disable.
+QrCodeOnPaymentDesc=Payment modes that show a QR code when their button is clicked on the payment screen or the cart footer. The customer scans the QR code and pays with his banking app; the payment is only recorded after you confirm. Leave empty to disable. Per terminal, this list can be overridden on the page of the terminal.
 QrCodeImage=QR code image
-QrCodeImageDesc=Fixed SVG or PNG file with the QR code to show: a full URL (https://...), an absolute path (/...), or a file name relative to the FluxPos module directory (e.g. myqr.png uploaded next to the module files).
+QrCodeImageDesc=Fixed image with the QR code to show: a full URL (https://...), an absolute path (/...), or a file name relative to the FluxPos module directory. Easier: upload the file below and it takes over this setting.
 ScanToPay=Scan to pay
+QrCodeImageUpload=Upload a QR code image
+QrCodeImageUploadDesc=Choose an SVG or PNG file from your computer and save: it is stored with the documents of Dolibarr (DOL_DATA_ROOT/fluxpos) and replaces the URL/path above.
+QrCodeImageUploaded=The QR code image was uploaded.
+QrCodeImageNotUploaded=The QR code image could not be uploaded.
+QrCodeImageBadExtension=The file '%s' is not a valid image (SVG, PNG, JPG, GIF or WEBP expected).
+FluxPosQrCodeTerminalDesc=Payment modes that show the QR code on THIS terminal. Empty = the payment modes of the general setup apply.

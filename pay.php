@@ -828,12 +828,17 @@ if ($fluxposPreselectedPay != '') { ?>
 // app; the operator books the payment only after confirming.
 $fluxposQrModes = array();
 $fluxposQrImageUrl = '';
-if (getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES') && getDolGlobalString('FLUXPOS_QRCODE_IMAGE')) {
+// 1.8.12: the modes of THIS terminal win; without a terminal list the general setup applies
+$fluxposQrModesSetting = getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES'.$_SESSION["fluxposterminal"]);
+if ($fluxposQrModesSetting === null || $fluxposQrModesSetting === '') {
+	$fluxposQrModesSetting = getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES');
+}
+if ($fluxposQrModesSetting && getDolGlobalString('FLUXPOS_QRCODE_IMAGE')) {
 	$fluxposQrImageUrl = trim((string) getDolGlobalString('FLUXPOS_QRCODE_IMAGE'));
 	if (!preg_match('#^https?://#i', $fluxposQrImageUrl) && strpos($fluxposQrImageUrl, '/') !== 0) {
 		$fluxposQrImageUrl = dol_buildpath('fluxpos/'.$fluxposQrImageUrl, 1);
 	}
-	foreach (explode(',', getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES')) as $fluxposQrCode) {
+	foreach (explode(',', $fluxposQrModesSetting) as $fluxposQrCode) {
 		$fluxposQrCode = trim($fluxposQrCode);
 		if ($fluxposQrCode !== '') {
 			$fluxposQrModes[] = $fluxposQrCode;

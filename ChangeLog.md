@@ -1,3 +1,10 @@
+## 1.8.12
+
+- New (**QR code per terminal**): the payment modes that show the QR code can be set per terminal now. The setting moved to the page of each terminal (**FluxPos - Terminals**) as a dropdown of the payment modes of the database (replaces the typed comma-separated list in the setup). A list saved on a terminal applies to that terminal only; an empty list on a terminal falls back to the list of the general setup, which is also a dropdown now.
+- New (**uploadable QR code image**): the QR image does not need a URL or an FTP upload anymore - a file (SVG, PNG, JPG, GIF or WEBP) can be uploaded in the setup. It is stored with the documents of Dolibarr (`DOL_DATA_ROOT/fluxpos/qrcode.<ext>`) and served by the new `genimg/qrcode.php` endpoint (logged in users only, like the other genimg pages); the `QR code image` setting is filled automatically after a successful upload.
+- Service worker cache renewed (`fluxpos-offline-v26`).
+- Module version 1.8.12.
+
 # CHANGELOG FLUXPOS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
 ## 1.8.11

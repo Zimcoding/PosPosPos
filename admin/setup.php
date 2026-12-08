@@ -90,8 +90,34 @@ if ($action == 'set') {
 	$res = dolibarr_set_const($db, "FLUXPOS_NUM_TERMINALS", GETPOST('FLUXPOS_NUM_TERMINALS', 'alpha'), 'chaine', 0, '', $conf->entity);
 	$res = dolibarr_set_const($db, "FLUXPOS_ADDON", GETPOST('FLUXPOS_ADDON', 'alpha'), 'int', 0, '', $conf->entity);
 	$res = dolibarr_set_const($db, "FLUXPOS_EMAIL_TEMPLATE_INVOICE", GETPOST('FLUXPOS_EMAIL_TEMPLATE_INVOICE', 'alpha'), 'chaine', 0, '', $conf->entity);
-	$res = dolibarr_set_const($db, "FLUXPOS_QRCODE_PAYMENT_MODES", GETPOST('FLUXPOS_QRCODE_PAYMENT_MODES', 'alpha'), 'chaine', 0, '', $conf->entity);
+	$fluxposQrSavedModes = array_values(array_filter(preg_replace('/[^A-Za-z0-9_-]/', '', (array) GETPOST('FLUXPOS_QRCODE_PAYMENT_MODES', 'array')), 'strlen'));
+	$res = dolibarr_set_const($db, "FLUXPOS_QRCODE_PAYMENT_MODES", implode(',', $fluxposQrSavedModes), 'chaine', 0, '', $conf->entity);
 	$res = dolibarr_set_const($db, "FLUXPOS_QRCODE_IMAGE", GETPOST('FLUXPOS_QRCODE_IMAGE', 'alpha'), 'chaine', 0, '', $conf->entity);
+
+	// 1.8.12: an uploaded QR image (SVG or PNG) is stored in DOL_DATA_ROOT/fluxpos and
+	// served by genimg/qrcode.php; it replaces the URL/path of the previous field
+	if (!empty($_FILES['FLUXPOS_QRCODE_UPLOAD']['name']) && !empty($_FILES['FLUXPOS_QRCODE_UPLOAD']['tmp_name']) && empty($_FILES['FLUXPOS_QRCODE_UPLOAD']['error'])) {
+		$fluxposQrUploadName = $_FILES['FLUXPOS_QRCODE_UPLOAD']['name'];
+		$fluxposQrExt = strtolower(pathinfo($fluxposQrUploadName, PATHINFO_EXTENSION));
+		if (in_array($fluxposQrExt, array('png', 'svg', 'jpg', 'jpeg', 'gif', 'webp'))) {
+			$fluxposQrDir = DOL_DATA_ROOT.'/fluxpos';
+			dol_mkdir($fluxposQrDir);
+			foreach (array('png', 'svg', 'jpg', 'jpeg', 'gif', 'webp') as $fluxposQrOldExt) {
+				if ($fluxposQrOldExt != $fluxposQrExt && is_file($fluxposQrDir.'/qrcode.'.$fluxposQrOldExt)) {
+					dol_delete_file($fluxposQrDir.'/qrcode.'.$fluxposQrOldExt);
+				}
+			}
+			$fluxposQrDest = $fluxposQrDir.'/qrcode.'.$fluxposQrExt;
+			if (dol_move_uploaded_file($_FILES['FLUXPOS_QRCODE_UPLOAD']['tmp_name'], $fluxposQrDest, 1) > 0) {
+				dolibarr_set_const($db, 'FLUXPOS_QRCODE_IMAGE', dol_buildpath('fluxpos/genimg/qrcode.php', 1).'?v='.dol_now(), 'chaine', 0, '', $conf->entity);
+				setEventMessages($langs->trans("QrCodeImageUploaded"), null, 'mesgs');
+			} else {
+				setEventMessages($langs->trans("QrCodeImageNotUploaded"), null, 'errors');
+			}
+		} else {
+			setEventMessages($langs->trans("QrCodeImageBadExtension", $fluxposQrUploadName), null, 'errors');
+		}
+	}
 	if (getDolGlobalInt('FLUXPOS_ENABLE_SUMUP')) {
 		$res = dolibarr_set_const($db, "FLUXPOS_SUMUP_AFFILIATE", GETPOST('FLUXPOS_SUMUP_AFFILIATE', 'alpha'), 'chaine', 0, '', $conf->entity);
 		$res = dolibarr_set_const($db, "FLUXPOS_SUMUP_APPID", GETPOST('FLUXPOS_SUMUP_APPID', 'alpha'), 'chaine', 0, '', $conf->entity);
@@ -279,7 +305,7 @@ print '<br>';
 print load_fiche_titre($langs->trans('Options'), '', '');
 
 // Mode
-print '<form action="'.$_SERVER["PHP_SELF"].'" method="post">';
+print '<form action="'.$_SERVER["PHP_SELF"].'" method="post" enctype="multipart/form-data">';
 print '<input type="hidden" name="token" value="'.newToken().'">';
 print '<input type="hidden" name="action" value="set">';
 
@@ -408,17 +434,35 @@ print '<td>';
 print ajax_constantonoff("FLUXPOS_DELAYED_PAYMENT", array(), $conf->entity, 0, 0, 1, 0);
 print "</td></tr>\n";
 
-// QR code shown when a payment mode is clicked (1.8.10)
+// QR code shown when a payment mode is clicked (1.8.10, dropdown since 1.8.12)
+$fluxposQrArray = array();
+$sql = "SELECT code, libelle as label FROM ".MAIN_DB_PREFIX."c_paiement";
+$sql .= " WHERE entity IN (".getEntity('c_paiement').")";
+$sql .= " AND active = 1";
+$sql .= " ORDER BY libelle";
+$resql = $db->query($sql);
+if ($resql) {
+	while ($obj = $db->fetch_object($resql)) {
+		$fluxposQrLabel = $langs->trans("PaymentTypeShort".$obj->code);
+		$fluxposQrArray[$obj->code] = ($fluxposQrLabel != "PaymentTypeShort".$obj->code ? $fluxposQrLabel : $obj->label);
+	}
+}
 print '<tr class="oddeven"><td>';
 print $form->textwithpicto($langs->trans('QrCodeOnPayment'), $langs->trans('QrCodeOnPaymentDesc'));
 print '<td>';
-print '<input type="text" name="FLUXPOS_QRCODE_PAYMENT_MODES" value="'.dol_escape_htmltag(getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES')).'" placeholder="CB, QRI">';
+print $form->multiselectarray('FLUXPOS_QRCODE_PAYMENT_MODES', $fluxposQrArray, explode(',', getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES')), 0, 0, 'minwidth300', 0, '100%');
 print "</td></tr>\n";
 
 print '<tr class="oddeven"><td>';
 print $form->textwithpicto($langs->trans('QrCodeImage'), $langs->trans('QrCodeImageDesc'));
 print '<td>';
 print '<input type="text" name="FLUXPOS_QRCODE_IMAGE" value="'.dol_escape_htmltag(getDolGlobalString('FLUXPOS_QRCODE_IMAGE')).'">';
+print "</td></tr>\n";
+
+print '<tr class="oddeven"><td>';
+print $form->textwithpicto($langs->trans('QrCodeImageUpload'), $langs->trans('QrCodeImageUploadDesc'));
+print '<td>';
+print '<input type="file" name="FLUXPOS_QRCODE_UPLOAD">';
 print "</td></tr>\n";
 
 // Show price without vat
