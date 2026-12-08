@@ -1,5 +1,11 @@
 # CHANGELOG FLUXPOS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.8.11
+
+- New (**delete a cart line from the line-edit popup**): the popup that opens when a cart line is tapped (its quantity, price, discount or the line itself) has a **Delete** key now - one tap and the line is gone. No trash button on every line of the cart, so nothing can be deleted by accident. In the offline cart the line goes away by operation (the `remove` line operation already existed, it is just reachable now) and in the online cart the same request as the old trash key of the numberpad is sent. A pending line of the offline cart (not on the server yet, it cannot open the popup) keeps a small trash after its steppers.
+- Service worker cache renewed (`fluxpos-offline-v25`).
+- Module version 1.8.11.
+
 ## 1.8.10
 
 - New (**QR code on payment**): two new settings. **QR code on payment**: a comma-separated list of payment mode codes (e.g. `CB`, `QRI`) - clicking such a payment mode (cart footer button or a button on the payment screen) first shows a fixed QR code for the customer to scan and pay with his banking app; the payment is only recorded after the operator confirms (Validate). **QR code image**: the fixed SVG or PNG file to show - a full URL, an absolute path, or a file name relative to the FluxPos module directory (e.g. `myqr.png` uploaded next to the module files). Leave the list empty to disable. Works online and in the offline flow (the payment is booked as usual after confirmation).

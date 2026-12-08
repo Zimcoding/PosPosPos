@@ -1602,6 +1602,13 @@ $(document).ready(function() {
 			selectedline = this.id;
 		}
 		selectedtext=$('#'+selectedline).find("td:first").html();
+<?php
+// 1.8.11: a tap on the line itself (its label or any cell without its own action)
+// opens the line-edit popup on the qty mode, where the line can also be deleted
+if ((empty($_SESSION["basiclayout"]) || $_SESSION["basiclayout"] != 1) && $user->hasRight('fluxpos', 'editlines')) {
+	print 'if (document.getElementById("ModalLineEdit")) { FluxPosOpenLineEdit("qty"); }';
+}
+?>
 		<?php
 		if (defined('INCLUDE_PHONEPAGE_FROM_PUBLIC_PAGE')) {
 			print '$("#phonediv1").load("'.dol_buildpath('/fluxpos/public/auto_order.php', 1).'?action=editline&token='.newToken().'&placeid="+placeid+"&selectedline="+selectedline, function() {

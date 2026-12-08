@@ -1762,6 +1762,28 @@ button.fluxposqtybtn:hover {
 	background-color: #e8e8e8;
 }
 
+/* 1.8.11: one-tap delete of a pending line of the offline cart: the trash button after
+ * the steppers shares their shape (class fluxposqtybtn) and only takes the delete look */
+button.fluxposlinedelete {
+	color: #a7333a;
+}
+button.fluxposlinedelete:hover {
+	background-color: #fbeaea;
+}
+
+/* 1.8.11: the Delete key of the line-edit popup: a full-width red row under OK */
+.lineeditpad button.lineeditdelete {
+	grid-column: 1 / -1;
+	height: 52px;
+	font-size: 1.3em;
+	background-color: #fff;
+	border-color: #BBB;
+	color: #a7333a;
+}
+.lineeditpad button.lineeditdelete:hover {
+	background-color: #fbeaea;
+}
+
 /* 1.3: the qty value between the +/- steppers is centered in its own inline box (the
  * plain text value was a little off against the buttons) and the discount and qty cells
  * are clickable: they open the line-edit popup on the matching mode */
