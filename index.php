@@ -872,6 +872,26 @@ function deleteline() {
 }
 
 /*
+ * 1.8.11: Delete key of the line-edit popup: deletes the selected line at once
+ * (less accident-prone than a trash button on every line). In the offline cart the
+ * line goes away by operation, like every change of the ticket; online the same
+ * request as the trash key of the old numberpad is sent.
+ */
+function FluxPosDeleteSelectedLine() {
+	if (typeof(selectedline) == 'undefined' || !selectedline) {
+		FluxPosCloseLineEdit();
+		return;
+	}
+	console.log("FluxPosDeleteSelectedLine line="+selectedline);
+	if (typeof FluxPosOffline != 'undefined' && ($('#offlinecart').val() == '1' || FluxPosOffline.isOffline())) {
+		FluxPosOffline.deleteLine(selectedline);
+		FluxPosCloseLineEdit();
+		return;
+	}
+	deleteline();
+}
+
+/*
  * Line-edit popup (contextual numberpad of the 1.1 layout).
  * Opens over the cart when a line of a server order is tapped, so the numberpad is
  * never permanent on the screen (FLUXPOS_DISPLAY_NUMBERPAD = 'lineedit', default).
@@ -2420,6 +2440,9 @@ if ($reshook == 0) {  //add buttons
 		$fluxposLineEditPadHtml .= '<button type="button" class="calcbutton" onclick="Edit(\'.\')">.</button>';
 		$fluxposLineEditPadHtml .= '<button type="button" class="calcbutton" onclick="FluxPosLineEditBackspace();"><span class="fa fa-backspace"></span></button>';
 		$fluxposLineEditPadHtml .= '<button type="button" class="calcbutton poscolorblue lineeditok" onclick="FluxPosApplyLineEdit();">OK</button>';
+		// 1.8.11: the delete key of the popup: the line goes away at once (the popup only
+		// opens on a tapped line, so there is no trash button on every line to hit by accident)
+		$fluxposLineEditPadHtml .= '<button type="button" class="calcbutton poscolordelete lineeditdelete" onclick="FluxPosDeleteSelectedLine();"><span class="fa fa-trash"></span> '.$langs->trans("Delete").'</button>';
 
 		// Backwards compatibility: the modal keeps its own variable, so the always-docked
 		// pad ($fluxposNumpadHtml) and the simplified popup pad stay independent

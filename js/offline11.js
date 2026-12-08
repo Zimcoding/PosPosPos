@@ -1071,6 +1071,18 @@ var FluxPosOffline = {
 	},
 
 	/**
+	 * Delete a line of the cart with one tap (trash button after the steppers).
+	 *
+	 * @param  {string} key Key of the line (or id of its row)
+	 * @returns {Promise<bool>} Promise resolved when done
+	 */
+	deleteLine: function (key) {
+		'use strict';
+
+		return this.setQty(key, 0);
+	},
+
+	/**
 	 * Store an operation on a product line of the current view.
 	 *
 	 * @param  {string} key  Key of the line (or id of its row)
@@ -1577,7 +1589,7 @@ var FluxPosOffline = {
 				var rowid = line.lineid > 0 ? String(line.lineid) : ('pending' + line.product);
 				var isproduct = (line.kind == 'product');
 				html += '<tr class="drag drop oddeven posinvoiceline' + (line.pending ? ' fluxpospending' : '') + '" id="' + self.escapeHtml(rowid) + '">';
-				html += '<td class="left">';
+				html += '<td class="left"' + (isproduct && canedit && line.lineid > 0 ? ' onclick="event.stopPropagation(); FluxPosTapLine(this, \'qty\');"' : '') + '>';
 				if (line.product > 0 && !window.fluxposhideproductimages && !self.hasNoImage(line.product)) {
 					html += '<img class="cartthumb" loading="lazy" alt="" onerror="FluxPosOffline.rememberNoImage(' + parseInt(line.product, 10) + '); this.style.display=\'none\';" src="' + self.fluxposbaseurl + 'genimg/index.php?query=pro&id=' + parseInt(line.product, 10) + '">';
 				}
@@ -1592,6 +1604,11 @@ var FluxPosOffline = {
 					html += '<button type="button" class="fluxposqtybtn" onclick="event.stopPropagation(); FluxPosOffline.changeQty(\'' + line.key + '\', 1);">+</button>';
 				}
 				html += '</td>';
+				// 1.8.11: the pending lines of the offline cart cannot open the line-edit popup
+				// (no line on the server yet): they keep a one-tap trash after the steppers
+				if (isproduct && canedit && !line.lineid) {
+					html += '<button type="button" class="fluxposqtybtn fluxposlinedelete" title="' + self.escapeHtml(self.t('Delete', 'Delete')) + '" onclick="event.stopPropagation(); FluxPosOffline.deleteLine(\'' + line.key + '\');"><span class="fa fa-trash"></span></button>';
+				}
 				html += '<td class="right classfortooltip"' + (isproduct && canedit && line.lineid > 0 ? ' onclick="event.stopPropagation(); FluxPosTapLine(this, \'p\');"' : '') + '>' + self.formatAmount(line.unit * line.count) + '</td>';
 				html += '</tr>';
 			}
