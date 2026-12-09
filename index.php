@@ -103,11 +103,17 @@ if (!in_array($fluxposDisplayNumberpad, array('lineedit', 'always', 'never'), tr
 	$fluxposDisplayNumberpad = 'lineedit';
 }
 $fluxposTileSize = getDolGlobalString('FLUXPOS_TILE_SIZE', 'M');
+$term = empty($_SESSION['fluxposterminal']) ? 1 : $_SESSION['fluxposterminal'];
+// 1.8.14: the tile size is a per terminal setting; an empty terminal value falls back
+// to the global constant (issue #52: the S/M/L buttons left the tab row and became a setting)
+$fluxposTileSizeTerminal = getDolGlobalString('FLUXPOS_TILE_SIZE'.$term);
+if ($fluxposTileSizeTerminal === null || $fluxposTileSizeTerminal === '') {
+	$fluxposTileSizeTerminal = $fluxposTileSize;
+}
+$fluxposTileSize = $fluxposTileSizeTerminal;
 if (!in_array($fluxposTileSize, array('S', 'M', 'L'), true)) {
 	$fluxposTileSize = 'M';
 }
-
-$term = empty($_SESSION['fluxposterminal']) ? 1 : $_SESSION['fluxposterminal'];
 
 $socid = getDolGlobalInt('FLUXPOS_ID_THIRDPARTY' . $term);
 
@@ -1833,6 +1839,8 @@ $( document ).ready(function() {
 		try { pref = window.localStorage.getItem('fluxposTileSize' + fluxposTileTerm); } catch (e) {}
 		if (pref && ['S', 'M', 'L'].indexOf(pref) >= 0) {
 			jQuery('body').removeClass('fluxpos-tile-S fluxpos-tile-M fluxpos-tile-L').addClass('fluxpos-tile-' + pref);
+			// the buttons render the setting; the device preference wins, highlight it too
+			jQuery('#tiledensity button').removeClass('clicked').filter('[data-size="' + pref + '"]').addClass('clicked');
 		}
 	})();
 	jQuery('#tiledensity button').each(function() {
@@ -2491,8 +2499,9 @@ if ($reshook == 0) {  //add buttons
 
 		<!--  Show categories as a tab bar: one scrollable strip holding ALL the categories of the
 		     terminal (server rendered, historical DOM ids catdivN/catimgN/catdescN kept), with
-		     arrows on both sides that appear only when the strip actually overflows, and the tile
-		     density control on the same row, right after the tabs, sitting a bit lower. -->
+		     arrows on both sides that appear only when the strip actually overflows. Since 1.8.14
+		     the tile density control is NOT on this row anymore (it took room from the category
+		     tabs on mobile, issue #52): it moved into the More actions popup. -->
 		<?php
 		if (getDolGlobalInt('FLUXPOS_HIDE_CATEGORIES') == 1) {
 			print '<div class="div4" style="display: none;">';
@@ -2528,10 +2537,6 @@ if ($reshook == 0) {  //add buttons
 		?>
 		</div>
 		<a class="tabarrow tabarrowright" onclick="FluxPosScrollTabs(1);"><span class="fa fa-chevron-right"></span></a>
-		<!-- Tile density control (S / M / L), remembered per terminal in localStorage -->
-		<div id="tiledensity" class="tiledensity">
-			<button type="button" data-size="S" <?php echo $fluxposTileSize == 'S' ? 'class="clicked"' : ''; ?>>S</button><button type="button" data-size="M" <?php echo $fluxposTileSize == 'M' ? 'class="clicked"' : ''; ?>>M</button><button type="button" data-size="L" <?php echo $fluxposTileSize == 'L' ? 'class="clicked"' : ''; ?>>L</button>
-		</div>
 		</div>
 
 		<!--  Show product -->
@@ -2733,6 +2738,17 @@ if ($reshook == 0) {  //add buttons
 				print '<button type="button" class="actionbutton block" '.(empty($menu['style']) ? '' : 'style="'.dol_escape_htmltag($menu['style']).'"').' onclick="'.(empty($menu['action']) ? '' : $menu['action']).' document.getElementById(\'ModalActions\').style.display=\'none\';">'.$menu['title'].'</button>';
 			}
 			?>
+			<?php if (getDolGlobalInt('FLUXPOS_HIDE_CATEGORIES') != 1) { ?>
+			<!-- 1.8.14: tile density control (S / M / L), moved here from the tab row (issue
+				 #52): it took room from the category tabs on mobile. Remembered per terminal
+				 in localStorage; the default comes from the terminal setting FLUXPOS_TILE_SIZE<term>. -->
+			<div class="fluxpostilesize">
+				<span class="fluxpostilelabel"><?php echo dol_escape_htmltag($langs->trans('FluxPosTileSize')); ?></span>
+				<span id="tiledensity" class="tiledensity">
+					<button type="button" data-size="S" <?php echo $fluxposTileSize == 'S' ? 'class="clicked"' : ''; ?>>S</button><button type="button" data-size="M" <?php echo $fluxposTileSize == 'M' ? 'class="clicked"' : ''; ?>>M</button><button type="button" data-size="L" <?php echo $fluxposTileSize == 'L' ? 'class="clicked"' : ''; ?>>L</button>
+				</span>
+			</div>
+			<?php } ?>
 		</div>
 	</div>
 </div>

@@ -173,6 +173,17 @@ if (GETPOST('action', 'alpha') == 'set') {
 	$fluxposQrTerminalModes = array_values(array_filter(preg_replace('/[^A-Za-z0-9_-]/', '', (array) GETPOST('FLUXPOS_QRCODE_PAYMENT_MODES'.$terminaltouse, 'array')), 'strlen'));
 	$res = dolibarr_set_const($db, 'FLUXPOS_QRCODE_PAYMENT_MODES'.$terminaltouse, implode(',', $fluxposQrTerminalModes), 'chaine', 0, '', $conf->entity);
 
+	// 1.8.14: default size of the product tiles on THIS terminal (empty = the global
+	// constant FLUXPOS_TILE_SIZE applies). The operator can still change it in the
+	// More actions popup; that choice is remembered in the browser of the device.
+	if (GETPOSTISSET('FLUXPOS_TILE_SIZE'.$terminaltouse)) {
+		$fluxposTileSizeTerminal = GETPOST('FLUXPOS_TILE_SIZE'.$terminaltouse, 'alpha');
+		if (!in_array($fluxposTileSizeTerminal, array('S', 'M', 'L'), true)) {
+			$fluxposTileSizeTerminal = '';
+		}
+		$res = dolibarr_set_const($db, 'FLUXPOS_TILE_SIZE'.$terminaltouse, $fluxposTileSizeTerminal, 'chaine', 0, '', $conf->entity);
+	}
+
 	dol_syslog("admin/terminal.php: level ".GETPOST('level', 'alpha'));
 
 	if (!($res > 0)) {
@@ -422,6 +433,19 @@ foreach ($paiements as $modep) {
 $fluxposQrSelected = explode(',', getDolGlobalString('FLUXPOS_QRCODE_PAYMENT_MODES'.$terminaltouse));
 print $form->multiselectarray('FLUXPOS_QRCODE_PAYMENT_MODES'.$terminaltouse, $fluxposQrArray, $fluxposQrSelected, 0, 0, 'minwidth300', 0, '100%');
 print '<span class="opacitymedium">'.dol_escape_htmltag($langs->trans('FluxPosQrCodeTerminalDesc')).'</span>';
+print '</td></tr>';
+
+// 1.8.14: default tile size of this terminal
+$fluxposTileSizeOptions = array(
+	'' => $langs->trans('Default'),
+	'S' => 'S',
+	'M' => 'M',
+	'L' => 'L'
+);
+print '<tr class="oddeven"><td>'.$langs->trans('FluxPosTileSize').'</td>';
+print '<td>';
+print $form->selectarray('FLUXPOS_TILE_SIZE'.$terminaltouse, $fluxposTileSizeOptions, getDolGlobalString('FLUXPOS_TILE_SIZE'.$terminaltouse), 0, 0, 0, '', 0, 0, 0, '', 'minwidth300');
+print '<span class="opacitymedium">'.dol_escape_htmltag($langs->trans('FluxPosTileSizeDesc')).'</span>';
 print '</td></tr>';
 
 // Numbering module (TODO When this is used ?)

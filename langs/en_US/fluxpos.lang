@@ -298,3 +298,4 @@ QrCodeImageUploaded=The QR code image was uploaded.
 QrCodeImageNotUploaded=The QR code image could not be uploaded.
 QrCodeImageBadExtension=The file '%s' is not a valid image (SVG, PNG, JPG, GIF or WEBP expected).
 FluxPosQrCodeTerminalDesc=Payment modes that show the QR code on THIS terminal. Empty = the payment modes of the general setup apply.
+FluxPosTileSizeDesc=Default size of the product tiles on THIS terminal: S (small), M (medium) or L (large). Empty = the general setup applies (default M). The S/M/L buttons in the More actions popup (the ... button of the cart) change it on the device; that choice is remembered in the browser and wins over this setting.
