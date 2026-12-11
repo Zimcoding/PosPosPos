@@ -1,3 +1,9 @@
+## 1.8.16
+
+- Fix (**the POS always fits the screen exactly**): the height of the POS was computed as *viewport minus a fixed 50px top bar*. On a phone the dark blue top bar wraps into two rows (the screen is not wide enough for everything), the layout grew ~50px past the viewport, the elements at the bottom of the cart (payment block) were clipped, and after scrolling down to reach them the category tabs at the top were gone. The page is a flex shell now: the top bar takes its natural height (one, two, three rows - whatever it needs) and the POS area takes **exactly the rest of the screen**, so the cart footer is always reachable and the category tabs never scroll away. The same fix protects narrow desktop windows where the top bar also wraps.
+- Service worker cache renewed (`fluxpos-offline-v30`).
+- Module version 1.8.16.
+
 ## 1.8.15
 
 - Fix (**QR popup centered and adapted to the screen**): the QR code popup of the cart footer was small on a phone (40% width, 200px minimum) and was cut off at the bottom of a normal 16:9 screen (the top margin is a percentage of the screen **width** - on a wide screen it pushed the popup down, and the square QR image made it taller than the viewport). The popup is centered both ways now and sizes itself to the screen: almost the whole width on a phone, capped by the height on wide screens so it always fits. The QR image on the payment screen (Reported payment) is bigger too, especially on a phone.
