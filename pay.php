@@ -876,9 +876,9 @@ function validateFluxPosQr()
 }
 </script>
 <div id="fluxposqrmask" style="display: none; position: fixed; z-index: 99999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); align-items: center; justify-content: center;">
-	<div style="background-color: #fff; color: #222; border-radius: 8px; padding: 16px; text-align: center; max-width: 90%;">
+	<div style="background-color: #fff; color: #222; border-radius: 8px; padding: 16px; text-align: center; max-width: 95vw; max-height: 96vh; overflow: auto;">
 		<div style="font-weight: bold; font-size: 1.4em; margin-bottom: 8px;"><?php echo $langs->trans('ScanToPay'); ?></div>
-		<img id="fluxposqrimg" src="" alt="QR" style="width: min(70vmin, 400px); height: auto;">
+		<img id="fluxposqrimg" src="" alt="QR" style="width: min(85vmin, 480px); height: auto; max-height: 62vh; object-fit: contain;">
 		<div id="fluxposqramount" style="font-size: 1.2em; margin: 8px 0;"></div>
 		<div>
 			<button type="button" class="calcbutton2" onclick="validateFluxPosQr();"><?php echo $langs->trans('Validate'); ?></button>

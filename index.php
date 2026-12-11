@@ -2797,7 +2797,8 @@ function FluxPosShowQr(paycode, callback)
 	fluxposQrAfterScan = callback || null;
 	document.getElementById('fluxposqrimg').src = fluxposQrImageUrl;
 	document.getElementById('fluxposqramount').textContent = document.getElementById('carttotalvalue') ? document.getElementById('carttotalvalue').textContent : '';
-	ModalBox('ModalQrPayment');
+	// 1.8.15: flex (not the generic block) so #ModalQrPayment centers the popup both ways
+	document.getElementById('ModalQrPayment').style.display = 'flex';
 }
 
 function FluxPosValidateQr()
