@@ -1106,6 +1106,26 @@ div#moreinfo, div#infowarehouse {
 	}
 }
 
+/* 1.8.15: QR payment popup. The generic modal rules did not fit here: 40% width is
+   200px on a phone and a square QR image in a 40% box with a 15%-of-the-WIDTH top
+   margin overflows the bottom of a 16:9 screen. The popup is centered both ways
+   (the JS opens it with display: flex) and sized by the screen: on a phone it takes
+   almost the whole width, on a 16:9 desktop its width is capped by the height. */
+#ModalQrPayment {
+	align-items: center;
+	justify-content: center;
+}
+#ModalQrPayment .modal-content.modalqrcode {
+	margin: 8px;
+	width: min(92vw, 520px, 75vh);
+	max-height: calc(100vh - 16px);
+	overflow: auto;
+}
+#ModalQrPayment .modal-body #fluxposqrimg {
+	max-height: min(58vh, 440px);
+	object-fit: contain;
+}
+
 .block {
   display: block;
   width: 100%;

@@ -1,3 +1,9 @@
+## 1.8.15
+
+- Fix (**QR popup centered and adapted to the screen**): the QR code popup of the cart footer was small on a phone (40% width, 200px minimum) and was cut off at the bottom of a normal 16:9 screen (the top margin is a percentage of the screen **width** - on a wide screen it pushed the popup down, and the square QR image made it taller than the viewport). The popup is centered both ways now and sizes itself to the screen: almost the whole width on a phone, capped by the height on wide screens so it always fits. The QR image on the payment screen (Reported payment) is bigger too, especially on a phone.
+- Service worker cache renewed (`fluxpos-offline-v29`).
+- Module version 1.8.15.
+
 ## 1.8.14
 
 - Fix (**the tile size buttons no longer crowd the category tabs**, issue #52): the S/M/L tile density control left the tab row - on a phone it took a big bite out of the space available for the category tabs. It moved into the **More actions popup** (the **...** button of the cart footer): two taps away, but never in the way.
