@@ -1,3 +1,11 @@
+## 1.8.14
+
+- Fix (**the tile size buttons no longer crowd the category tabs**, issue #52): the S/M/L tile density control left the tab row - on a phone it took a big bite out of the space available for the category tabs. It moved into the **More actions popup** (the **...** button of the cart footer): two taps away, but never in the way.
+- New (**tile size as a terminal setting**): the default tile size (S / M / L) is a per terminal setting on the page of each terminal (**FluxPos - Terminals**); empty falls back to the global constant `FLUXPOS_TILE_SIZE` (default M). The S/M/L buttons in the More actions popup still work: that choice is remembered in the browser of the device and wins over the setting.
+- The highlighted tile size button now follows the remembered device choice (before, the highlight only followed the setting until a button was clicked again).
+- Service worker cache renewed (`fluxpos-offline-v28`).
+- Module version 1.8.14.
+
 ## 1.8.13
 
 - Fix (**blank screen when saving the QR image upload**): the save of the setup form died with a fatal error when a QR image was uploaded - `files.lib.php` (where `dol_mkdir`, `dol_delete_file` and `dol_move_uploaded_file` live) is not loaded by the Dolibarr environment by default and was never included by the setup page. It is required now.

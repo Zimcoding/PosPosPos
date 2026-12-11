@@ -1546,13 +1546,24 @@ body.fluxpos-tile-L {
 	font-size: 15px;
 }
 
-/* Tile density control (S/M/L) on the tab row, right after the tabs, sitting a bit lower */
+/* Tile density control (S/M/L). Since 1.8.14 it lives inside the More actions popup
+   (issue #52: on the tab row it took room from the category tabs on mobile). */
+.fluxpostilesize {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: 12px;
+	padding-top: 12px;
+	border-top: 1px solid #EEE;
+}
+.fluxpostilelabel {
+	font-weight: bold;
+	color: #333;
+}
 .tiledensity {
 	display: inline-flex;
 	float: none;
 	flex: 0 0 auto;
-	align-self: flex-end;
-	margin: auto 8px 3px 8px;
 	border: 1px solid #DDD;
 	border-radius: 6px;
 	overflow: hidden;
