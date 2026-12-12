@@ -2258,7 +2258,7 @@ if (!getDolGlobalString('FLUXPOS_HIDE_HEAD_BAR')) {
 		$nbloop = getDolGlobalInt('FLUXPOS_NUM_TERMINALS');
 		for ($i = 2; $i <= $nbloop; $i++) {
 			$fluxposTerminalName = getDolGlobalString("FLUXPOS_TERMINAL_NAME_".$i, $langs->trans("TerminalName", $i));
-			print '<button type="button" class="block" onclick="FluxPosAskTransfer('.$i.', \'.dol_escape_js($fluxposTerminalName).\')">'.dol_escape_htmltag($fluxposTerminalName).'</button>';
+			print '<button type="button" class="block" onclick="FluxPosAskTransfer('.$i.', \''.dol_escape_js($fluxposTerminalName).'\')">'.dol_escape_htmltag($fluxposTerminalName).'</button>';
 		}
 		?>
 	</div>
