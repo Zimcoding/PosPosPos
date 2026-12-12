@@ -1977,4 +1977,29 @@ if ($action == 'getProducts' && $user->hasRight('fluxpos', 'run')) {
 	}
 
 	echo json_encode($setcustomerResp);
+} elseif ($action == 'getopenreceipt' && $user->hasRight('fluxpos', 'run')) {
+	// 1.8.18: does the current place of a terminal hold an open receipt? Used by the
+	// terminal switch (FluxPosAskTransfer() of index.php) to ask whether the receipt
+	// must be transferred to the new terminal.
+	top_httphead('application/json');
+	require_once DOL_DOCUMENT_ROOT.'/compta/facture/class/facture.class.php';
+
+	$placeOpen = GETPOST('place', 'alphanohtml');
+	$termOpen = GETPOSTINT('term');
+	$openReceiptResp = array('exists' => 0, 'placeid' => 0);
+	if ($placeOpen != '' && $termOpen > 0) {
+		$sqlOpen = "SELECT f.rowid, COUNT(fd.rowid) as nb";
+		$sqlOpen .= " FROM ".MAIN_DB_PREFIX."facture as f";
+		$sqlOpen .= " LEFT JOIN ".MAIN_DB_PREFIX."facturedet as fd ON fd.fk_facture = f.rowid";
+		$sqlOpen .= " WHERE f.ref = '(PROV-POS".((int) $termOpen)."-".$db->escape($placeOpen).")'";
+		$sqlOpen .= " AND f.fk_statut = ".Facture::STATUS_DRAFT;
+		$sqlOpen .= " AND f.entity IN (".getEntity('invoice').")";
+		$sqlOpen .= " GROUP BY f.rowid";
+		$resqlOpen = $db->query($sqlOpen);
+		if ($resqlOpen && ($objOpen = $db->fetch_object($resqlOpen)) && $objOpen->nb > 0) {
+			$openReceiptResp = array('exists' => 1, 'placeid' => (int) $objOpen->rowid);
+		}
+	}
+
+	echo json_encode($openReceiptResp);
 }

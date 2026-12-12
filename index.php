@@ -76,6 +76,40 @@ if (empty($_SESSION["fluxposterminal"])) {
 }
 
 if ($setterminal > 0) {
+	// 1.8.18: transfer the open receipt of the current place to the new terminal. The
+	// popup FluxPosAskTransfer() asks first (ajax action=getopenreceipt) and navigates
+	// here with transferreceipt=1 when the operator chooses "Transfer and switch".
+	$fluxposTransferPlace = GETPOST('place', 'aZ09');
+	if (GETPOSTINT('transferreceipt') == 1 && $fluxposTransferPlace != '' && !empty($_SESSION["fluxposterminal"]) && $setterminal != $_SESSION["fluxposterminal"] && $user->hasRight('fluxpos', 'run')) {
+		$fluxposOldTerm = (int) $_SESSION["fluxposterminal"];
+		$sqlTransfer = "SELECT rowid FROM ".MAIN_DB_PREFIX."facture";
+		$sqlTransfer .= " WHERE ref = '(PROV-POS".$fluxposOldTerm."-".$db->escape($fluxposTransferPlace).")'";
+		$sqlTransfer .= " AND fk_statut = 0"; // Facture::STATUS_DRAFT: an open receipt is a draft
+		$sqlTransfer .= " AND entity IN (".getEntity('invoice').")";
+		$resqlTransfer = $db->query($sqlTransfer);
+		if ($resqlTransfer && ($objTransfer = $db->fetch_object($resqlTransfer))) {
+			$fluxposTransferId = (int) $objTransfer->rowid;
+			// the same place can hold an open receipt on the new terminal already:
+			// move onto the first free place suffix instead of creating a duplicate ref
+			$fluxposNewRef = '(PROV-POS'.$setterminal.'-'.$fluxposTransferPlace.')';
+			$fluxposSuffix = 1;
+			while ($fluxposSuffix < 100) {
+				$sqlCheckRef = "SELECT rowid FROM ".MAIN_DB_PREFIX."facture";
+				$sqlCheckRef .= " WHERE ref = '".$db->escape($fluxposNewRef)."'";
+				$sqlCheckRef .= " AND entity IN (".getEntity('invoice').")";
+				$resqlCheckRef = $db->query($sqlCheckRef);
+				if ($resqlCheckRef && $db->num_rows($resqlCheckRef) == 0) {
+					break;
+				}
+				$fluxposSuffix++;
+				$fluxposNewRef = '(PROV-POS'.$setterminal.'-'.$fluxposTransferPlace.'_'.$fluxposSuffix.')';
+			}
+			$sqlUpdateRef = "UPDATE ".MAIN_DB_PREFIX."facture";
+			$sqlUpdateRef .= " SET ref = '".$db->escape($fluxposNewRef)."', pos_source = ".((int) $setterminal);
+			$sqlUpdateRef .= " WHERE rowid = ".$fluxposTransferId;
+			$db->query($sqlUpdateRef);
+		}
+	}
 	$_SESSION["fluxposterminal"] = (int) $setterminal;
 	dolSetCookie("fluxposterminal", (string) $setterminal, -1); // fluxposterminal var in a 1 year cookie
 }
@@ -1620,6 +1654,34 @@ function ModalBox(ModalID)
 }
 
 /*
+ * 1.8.18: transfer an open receipt to the other terminal. When another terminal is
+ * selected while the current place holds an open receipt (a synced draft), a popup
+ * asks whether the receipt must be transferred. Without a receipt, or when the
+ * check cannot run (offline), the switch is direct like before.
+ */
+var fluxposTransferPendingTerm = 0;
+function FluxPosAskTransfer(newterm, newtermname)
+{
+	var termNow = '<?php echo (int) $term; ?>';
+	$.getJSON('<?php echo dol_buildpath("/fluxpos/ajax/ajax.php", 1); ?>?action=getopenreceipt&token=<?php echo currentToken(); ?>&term=' + termNow + '&place=' + encodeURIComponent(place), function (data) {
+		if (data && data.exists) {
+			fluxposTransferPendingTerm = newterm;
+			document.getElementById('transferreceiptterminalname').textContent = newtermname;
+			document.getElementById('transferreceiptyes').onclick = function () {
+				location.href = 'index.php?setterminal=' + newterm + '&transferreceipt=1&place=' + encodeURIComponent(place);
+			};
+			ModalBox('ModalTransferReceipt');
+		} else {
+			location.href = 'index.php?setterminal=' + newterm;
+		}
+	}).fail(function () {
+		// offline: the check cannot run, switch directly (a purely offline pending
+		// cart lives in this browser anyway and stays on its terminal)
+		location.href = 'index.php?setterminal=' + newterm;
+	});
+}
+
+/*
  * Unified flow (1.7) helpers: the ticket of the place is the local cart of the
  * terminal, online and offline alike, and the server draft is kept in sync with
  * it (instantly while online). Every change the server applied by a fragment
@@ -2101,15 +2163,35 @@ if (!getDolGlobalString('FLUXPOS_HIDE_HEAD_BAR')) {
 		<h3><?php print $langs->trans("TerminalSelect"); ?></h3>
 	</div>
 	<div class="modal-body">
-		<button type="button" class="block" onclick="location.href='index.php?setterminal=1'"><?php print getDolGlobalString("FLUXPOS_TERMINAL_NAME_1", $langs->trans("TerminalName", 1)); ?></button>
+		<?php
+		$fluxposTerminalButton1 = getDolGlobalString("FLUXPOS_TERMINAL_NAME_1", $langs->trans("TerminalName", 1));
+		?>
+		<button type="button" class="block" onclick="FluxPosAskTransfer(1, '<?php echo dol_escape_js($fluxposTerminalButton1); ?>')"><?php print dol_escape_htmltag($fluxposTerminalButton1); ?></button>
 		<?php
 		$nbloop = getDolGlobalInt('FLUXPOS_NUM_TERMINALS');
 		for ($i = 2; $i <= $nbloop; $i++) {
-			print '<button type="button" class="block" onclick="location.href=\'index.php?setterminal='.$i.'\'">'.getDolGlobalString("FLUXPOS_TERMINAL_NAME_".$i, $langs->trans("TerminalName", $i)).'</button>';
+			$fluxposTerminalName = getDolGlobalString("FLUXPOS_TERMINAL_NAME_".$i, $langs->trans("TerminalName", $i));
+			print '<button type="button" class="block" onclick="FluxPosAskTransfer('.$i.', \'.dol_escape_js($fluxposTerminalName).\')">'.dol_escape_htmltag($fluxposTerminalName).'</button>';
 		}
 		?>
 	</div>
 </div>
+</div>
+
+<!-- 1.8.18: transfer the open receipt of the current place when the terminal is changed -->
+<div id="ModalTransferReceipt" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<span class="close" href="#" onclick="document.getElementById('ModalTransferReceipt').style.display = 'none';">&times;</span>
+			<h3><?php print $langs->trans("TransferReceipt"); ?></h3>
+		</div>
+		<div class="modal-body">
+			<p><?php print $langs->trans("TerminalHasOpenReceipt"); ?></p>
+			<p><?php print $langs->trans("TransferReceiptToTerminal", '<span id="transferreceiptterminalname"></span>'); ?></p>
+			<button type="button" class="block" id="transferreceiptyes"><?php print $langs->trans("TransferReceiptYes"); ?></button>
+			<button type="button" class="block" onclick="location.href='index.php?setterminal='+fluxposTransferPendingTerm;"><?php print $langs->trans("TransferReceiptNo"); ?></button>
+		</div>
+	</div>
 </div>
 
 <!-- Modal multicurrency box -->

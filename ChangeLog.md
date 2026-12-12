@@ -1,3 +1,9 @@
+## 1.8.18
+
+- New (**transfer an open receipt to the other terminal**): when a receipt is open on the current terminal and another terminal is selected, a popup asks **"Transfer the open receipt to <terminal>?"** with two answers: **Transfer and switch** (the open draft of the place moves to the new terminal - customer, lines, discounts, everything: the sale continues there) or **Switch without transferring** (the receipt stays on the old terminal, like before). Terminals without an open receipt switch directly, without a question. If the same place is already in use on the target terminal, the receipt lands on the first free place there. Only the open receipt of the place is checked: a purely offline pending cart (never synced) stays on its terminal, and while offline the switch is direct.
+- Service worker cache renewed (`fluxpos-offline-v32`).
+- Module version 1.8.18.
+
 ## 1.8.17
 
 - Fix (**the 1.8.16 app shell targeted the wrong element**): the 1.8.16 shell rules used direct-child selectors of the body, but the markup has the header AND the POS area (`.posmain`) wrapped together inside a `<div class="container">` that only closes after the POS area - so the shell never applied to `.posmain`. Worse, the container itself was made a non-shrinkable flex item, so the whole frame grew to its content height: the POS became larger than the screen (bottom clipped) and the tabs slid under the banner. The shell now lives on `.container` (flex column of the exact viewport height, mirrored in the inline critical layout and in `pos11.css.php`): the header takes its natural height and `.posmain` takes exactly the rest. The container also can never scroll or add padding of its own anymore.
