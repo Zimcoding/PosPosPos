@@ -1682,6 +1682,80 @@ function FluxPosAskTransfer(newterm, newtermname)
 }
 
 /*
+ * 1.8.19: compact header on narrow screens. Below 768px the parallel sales
+ * strip, the backoffice home link and the user dropdown move into the
+ * hamburger panel (#fluxposburgerpanel); on wider screens they are put back
+ * to their original places. The search collapses into a magnifying glass
+ * (FluxPosToggleSearch()). The nodes are MOVED, not copied: the fragments of
+ * invoice.php keep filling #shoppingcart by id wherever it lives.
+ */
+function FluxPosToggleSearch()
+{
+	var block = document.querySelector('#topnav .login_block_other');
+	if (!block) {
+		return;
+	}
+	block.classList.toggle('searchopen');
+	if (block.classList.contains('searchopen')) {
+		var searchfield = document.getElementById('search');
+		if (searchfield) {
+			searchfield.focus();
+		}
+	}
+}
+
+function FluxPosToggleBurger()
+{
+	var panel = document.getElementById('fluxposburgerpanel');
+	if (panel) {
+		panel.classList.toggle('open');
+	}
+}
+
+function FluxPosHeaderCompact()
+{
+	var panel = document.getElementById('fluxposburgerpanel');
+	if (!panel) {
+		return;
+	}
+	var carts = document.getElementById('shoppingcart');
+	var user = document.querySelector('#topnav .login_block_user');
+	var home = document.querySelector('#topnav .login_block_other a[target="backoffice"]');
+	if (window.matchMedia('(max-width: 767px)').matches) {
+		if (carts && carts.parentNode != panel) {
+			panel.appendChild(carts);
+		}
+		if (home && home.parentNode != panel) {
+			panel.appendChild(home);
+		}
+		if (user && user.parentNode != panel) {
+			panel.appendChild(user);
+		}
+	} else if (panel.childElementCount > 0) {
+		// back to the original places (home before the fullscreen link, the carts
+		// strip before the customer extra info, the user last in the right group)
+		var left = document.getElementById('topnav-left');
+		var moreinfo = document.getElementById('moreinfo');
+		var other = document.querySelector('#topnav .login_block_other');
+		var right = document.getElementById('topnav-right');
+		var fullspan = document.querySelector('#topnav .login_block_other .fa-expand-arrows-alt');
+		if (carts && left && moreinfo) {
+			left.insertBefore(carts, moreinfo);
+		}
+		if (home && other) {
+			if (fullspan && fullspan.parentNode.parentNode == other) {
+				other.insertBefore(home, fullspan.parentNode);
+			} else {
+				other.appendChild(home);
+			}
+		}
+		if (user && right) {
+			right.appendChild(user);
+		}
+	}
+}
+
+/*
  * Unified flow (1.7) helpers: the ticket of the place is the local cart of the
  * terminal, online and offline alike, and the server draft is kept in sync with
  * it (instantly while online). Every change the server applied by a fragment
@@ -1877,6 +1951,11 @@ function WeighingScale(callback) {
 }
 
 $( document ).ready(function() {
+
+	// 1.8.19: pack the parallel sales strip, the backoffice home link and the user
+	// dropdown into the hamburger panel on narrow screens (and unpack on resize)
+	FluxPosHeaderCompact();
+	jQuery(window).on('resize', FluxPosHeaderCompact);
 
 	/*
 	 * 1.1 layout wiring
@@ -2093,7 +2172,7 @@ if (!getDolGlobalString('FLUXPOS_HIDE_HEAD_BAR')) {
 				?>
 				</span>
 				<?php
-				echo '<span class="hideonsmartphone"> - '.dol_print_date(dol_now(), "day").'</span>'; ?>
+				echo '<span class="hideonsmartphone fluxpostopbardate"> - '.dol_print_date(dol_now(), "day").'</span>'; ?>
 				</a>
 				<?php
 				if (isModEnabled('multicurrency')) {
@@ -2123,8 +2202,10 @@ if (!getDolGlobalString('FLUXPOS_HIDE_HEAD_BAR')) {
 				if ($reshook == 0) {  //Search method
 					?>
 					<div class="login_block_other fluxpos">
+					<!-- 1.8.19: on narrow screens the field is opened by the magnifying glass (FluxPosToggleSearch) -->
+					<a class="fluxpossearchtoggle" onclick="FluxPosToggleSearch();" title="<?php echo dol_escape_htmltag($langs->trans("Search")); ?>"><span class="fa fa-search"></span></a>
 					<input type="text" id="search" name="search" class="input-nobottom" onkeyup="Search2('<?php echo dol_escape_js($keyCodeForEnter); ?>', null);" placeholder="<?php echo dol_escape_htmltag($langs->trans("Search")); ?>" autofocus>
-					<a onclick="ClearSearch(false);" class="nohover"><span class="fa fa-backspace"></span></a>
+					<a onclick="ClearSearch(false);" class="nohover fluxpossearchclear"><span class="fa fa-backspace"></span></a>
 					<a href="<?php echo DOL_URL_ROOT.'/index.php?token='.newToken(); ?>" target="backoffice" rel="opener"><!-- we need rel="opener" here, we are on same domain and we need to be able to reuse this tab several times -->
 					<span class="fas fa-home"></span></a>
 					<?php if (empty($conf->dol_use_jmobile)) { ?>
@@ -2139,12 +2220,18 @@ if (!getDolGlobalString('FLUXPOS_HIDE_HEAD_BAR')) {
 				print top_menu_user(1, DOL_URL_ROOT.'/user/logout.php?token='.newToken().'&urlfrom='.urlencode(dol_buildpath('/fluxpos/index.php', 1).'?setterminal='.((int) $term)));
 				?>
 				</div>
+				<!-- 1.8.19: compact header on narrow screens: this button opens the panel with
+				     the parallel sales strip, the backoffice home link and the user -->
+				<a id="fluxposburger" class="fluxposburger" onclick="FluxPosToggleBurger();" title="<?php echo dol_escape_htmltag($langs->trans("Menu")); ?>"><span class="fa fa-bars"></span></a>
 			</div>
 			<div class="arrows">
 				<span class="indicator left"><i class="fa fa-arrow-left"></i></span>
 				<span class="indicator right"><i class="fa fa-arrow-right"></i></span>
 			</div>
 		</div>
+		<!-- 1.8.19: hamburger panel of the compact header (sibling of .topnav so the
+		     overflow:hidden of the bar can never clip it; filled by FluxPosHeaderCompact()) -->
+		<div id="fluxposburgerpanel" class="fluxposburgerpanel"></div>
 	</div>
 	<?php
 }
