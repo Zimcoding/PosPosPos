@@ -1,3 +1,9 @@
+## 1.8.19
+
+- New (**compact header on narrow screens**): the dark top bar no longer wraps into two or three rows on a phone. Below 768px it is forced into a single row: the **search field collapses into a magnifying glass** (tapping it opens the field as an overlay over the bar, tapping again closes it), and the **parallel sales strip, the backoffice home link and the user dropdown move under a hamburger menu** (top right). On wider screens everything stays where it was. The location name is truncated with an ellipsis instead of pushing the bar into another line, and the date is dropped first on narrow screens.
+- Service worker cache renewed (`fluxpos-offline-v33`).
+- Module version 1.8.19.
+
 ## 1.8.18
 
 - New (**transfer an open receipt to the other terminal**): when a receipt is open on the current terminal and another terminal is selected, a popup asks **"Transfer the open receipt to <terminal>?"** with two answers: **Transfer and switch** (the open draft of the place moves to the new terminal - customer, lines, discounts, everything: the sale continues there) or **Switch without transferring** (the receipt stays on the old terminal, like before). Terminals without an open receipt switch directly, without a question. If the same place is already in use on the target terminal, the receipt lands on the first free place there. Only the open receipt of the place is checked: a purely offline pending cart (never synced) stays on its terminal, and while offline the switch is direct.

@@ -1524,6 +1524,153 @@ html {
 <?php } ?>
 
 /* ========================================================================
+   1.8.19 - Compact header on narrow screens. The float based top bar
+   wrapped into two or three rows on phones. Below 768px it is forced into
+   one flex row that never wraps: the search collapses into a magnifying
+   glass, and the parallel sales strip, the backoffice home link and the
+   user dropdown move into a hamburger panel (FluxPosHeaderCompact() of
+   index.php moves the nodes; the panel is anchored to the sticky header).
+   ======================================================================== */
+.fluxposburger {
+	display: none;
+}
+.fluxposburgerpanel {
+	display: none;
+	position: absolute;
+	right: 4px;
+	top: 100%;
+	z-index: 45;
+	min-width: 210px;
+	max-width: 92vw;
+	max-height: 70vh;
+	overflow: auto;
+	background: #fff;
+	color: #222;
+	border-radius: 6px;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+	padding: 4px 0;
+}
+.fluxposburgerpanel.open {
+	display: block;
+}
+.fluxposburgerpanel a {
+	display: block;
+	padding: 10px 14px;
+	color: #222;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.fluxposburgerpanel a:hover {
+	background: #f2f2f2;
+	color: #000;
+}
+.fluxposburgerpanel #shoppingcart a {
+	border-bottom: 1px solid #eee;
+}
+.fluxposburgerpanel .login_block_user {
+	display: block;
+	height: auto;
+	line-height: 40px;
+	padding: 0;
+}
+.fluxposburgerpanel .login_block_user, .fluxposburgerpanel .login_block_user a {
+	color: #222;
+}
+
+@media screen and (max-width: 767px) {
+	/* one row that never wraps (both the float layout and the arrow layout) */
+	.topnav {
+		display: flex;
+		align-items: center;
+		overflow: hidden;
+	}
+	.topnav-left {
+		float: none;
+		display: flex;
+		align-items: center;
+		flex: 1 1 auto;
+		min-width: 0;
+		margin-left: 2px;
+		overflow: hidden;
+	}
+	.topnav-left > div {
+		flex: 0 0 auto;
+	}
+	.topnav-right {
+		float: none;
+		display: flex;
+		align-items: center;
+		flex: 0 0 auto;
+		margin-right: 0;
+	}
+
+	/* the location name is truncated instead of pushing the bar into another
+	   line; the date is dropped first */
+	.topnav .topnav-terminalhour .fluxpostopbardate {
+		display: none !important;
+	}
+	.topnav .topnav-terminalhour span.hideonsmartphone:not(.fluxpostopbardate) {
+		display: inline-block;
+		max-width: 34vw;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		vertical-align: middle;
+	}
+
+	/* search collapses into a magnifying glass; opening it overlays the bar */
+	.topnav .login_block_other .fluxpossearchtoggle {
+		display: inline-block;
+		padding: 5px 10px;
+		margin-left: 4px;
+		font-size: 1.3em;
+		cursor: pointer;
+	}
+	.topnav .login_block_other input[type="text"],
+	.topnav .login_block_other .fluxpossearchclear {
+		display: none;
+	}
+	.topnav .login_block_other.searchopen {
+		position: absolute;
+		right: 0;
+		top: 0;
+		z-index: 46;
+		display: flex;
+		align-items: center;
+		width: min(80vw, 320px);
+		padding: 6px 8px;
+		background: var(--colorbackhmenu1, rgb(60, 70, 100));
+	}
+	.topnav .login_block_other.searchopen input[type="text"] {
+		display: block;
+		float: none;
+		flex: 1 1 auto;
+		width: auto;
+		max-width: none;
+		margin-left: 0;
+	}
+	.topnav .login_block_other.searchopen .fluxpossearchclear {
+		display: inline-block;
+	}
+
+	/* hamburger button */
+	.fluxposburger {
+		display: inline-block;
+		padding: 5px 10px;
+		margin-left: 4px;
+		font-size: 1.4em;
+		cursor: pointer;
+	}
+	.fluxposburger, .topnav .login_block_other .fluxpossearchtoggle {
+		color: #f2f2f2;
+	}
+	.fluxposburger:hover, .topnav .login_block_other .fluxpossearchtoggle:hover {
+		background-color: #ddd;
+		color: black;
+	}
+}
+
+/* ========================================================================
    Layout 1.1 (Proposal A) — component styling.
    Fluid product grid, tile density S/M/L, right cart column with sticky
    total, payment block and quick actions, contextual and docked numpad.
