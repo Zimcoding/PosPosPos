@@ -1,3 +1,9 @@
+## 1.8.20
+
+- Fix (**the terminal name in the transfer popup was shown as PHP code**): the popup asked "Transfer the open receipt to .dol_escape_js($fluxposTerminalName).?" for every terminal except the first - a missing closing quote in the button line of the terminal popup left the concatenation inside the string, so the function was printed literally instead of called. The real terminal name is now passed to FluxPosAskTransfer() again.
+- Service worker cache renewed (`fluxpos-offline-v34`).
+- Module version 1.8.20.
+
 ## 1.8.19
 
 - New (**compact header on narrow screens**): the dark top bar no longer wraps into two or three rows on a phone. Below 768px it is forced into a single row: the **search field collapses into a magnifying glass** (tapping it opens the field as an overlay over the bar, tapping again closes it), and the **parallel sales strip, the backoffice home link and the user dropdown move under a hamburger menu** (top right). On wider screens everything stays where it was. The location name is truncated with an ellipsis instead of pushing the bar into another line, and the date is dropped first on narrow screens.
