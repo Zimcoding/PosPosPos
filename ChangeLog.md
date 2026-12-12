@@ -1,3 +1,9 @@
+## 1.8.17
+
+- Fix (**the 1.8.16 app shell targeted the wrong element**): the 1.8.16 shell rules used direct-child selectors of the body, but the markup has the header AND the POS area (`.posmain`) wrapped together inside a `<div class="container">` that only closes after the POS area - so the shell never applied to `.posmain`. Worse, the container itself was made a non-shrinkable flex item, so the whole frame grew to its content height: the POS became larger than the screen (bottom clipped) and the tabs slid under the banner. The shell now lives on `.container` (flex column of the exact viewport height, mirrored in the inline critical layout and in `pos11.css.php`): the header takes its natural height and `.posmain` takes exactly the rest. The container also can never scroll or add padding of its own anymore.
+- Service worker cache renewed (`fluxpos-offline-v31`).
+- Module version 1.8.17.
+
 ## 1.8.16
 
 - Fix (**the POS always fits the screen exactly**): the height of the POS was computed as *viewport minus a fixed 50px top bar*. On a phone the dark blue top bar wraps into two rows (the screen is not wide enough for everything), the layout grew ~50px past the viewport, the elements at the bottom of the cart (payment block) were clipped, and after scrolling down to reach them the category tabs at the top were gone. The page is a flex shell now: the top bar takes its natural height (one, two, three rows - whatever it needs) and the POS area takes **exactly the rest of the screen**, so the cart footer is always reachable and the category tabs never scroll away. The same fix protects narrow desktop windows where the top bar also wraps.

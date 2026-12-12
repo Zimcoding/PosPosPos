@@ -409,18 +409,18 @@ div.paymentbordline
 	box-sizing: border-box;
 }
 
-/* 1.8.16: the body is the app shell. The old '.posmainwithhead' assumed a fixed
-   50px top bar (height: calc(100% - 50px)); when the dark top bar wrapped into two
-   rows on a narrow phone (its height is 'unset' there), the layout grew ~50px past
-   the viewport: the cart footer at the bottom was clipped and page scrolling took
-   the category tabs away. Now the header keeps its natural height and .posmain
-   takes exactly the remaining viewport height (100dvh where the browser knows it). */
+/* 1.8.17: the app shell lives on .container, because .container wraps BOTH the header
+   and .posmain (it only closes after the POS area in the markup). The old
+   '.posmainwithhead' assumed a fixed 50px top bar (height: calc(100% - 50px)); when the
+   dark top bar wrapped into two rows on a narrow phone (its height is 'unset' there),
+   the layout grew ~50px past the viewport: the cart footer at the bottom was clipped
+   and page scrolling took the category tabs away. Now .container is a flex column of
+   the exact viewport height (100dvh where the browser knows it): the header keeps its
+   natural height and .posmain takes exactly the remaining viewport height. */
 .posmain.posmainwithhead{
 	padding-top: 9px;
 }
 body.bodyfluxpos{
-	display: flex;
-	flex-direction: column;
 	height: 100%;
 }
 @supports (height: 100dvh) {
@@ -428,11 +428,18 @@ body.bodyfluxpos{
 		height: 100dvh;
 	}
 }
-.bodyfluxpos > .container,
-.bodyfluxpos > .header{
+body.bodyfluxpos > .container{
+	height: 100%;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	box-sizing: border-box;
+}
+.bodyfluxpos .header{
 	flex: 0 0 auto;
 }
-.bodyfluxpos > .posmain{
+.bodyfluxpos .posmain{
 	flex: 1 1 auto;
 	min-height: 0;
 	height: auto;

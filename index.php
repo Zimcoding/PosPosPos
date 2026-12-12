@@ -174,10 +174,11 @@ top_htmlhead($head, $title, $disablejs, $disablehead, $arrayofjs, $arrayofcss);
 
 // Inline critical layout (1.1.8), printed in the HTML document itself: the two-column
 // POS layout (products on the left, cart on the right) does not depend anymore on an
-// external stylesheet copy. Since 1.8.16 the body is a flex app shell: the header takes
-// its natural height (the dark top bar wraps into two rows on a narrow phone) and
-// .posmain takes exactly the rest of the viewport, so nothing at the bottom is clipped
-// and page scrolling (which stole the category tabs) is never needed. No intermediate cache (browser, LiteSpeed or an old service
+// external stylesheet copy. Since 1.8.17 the body height is the viewport and
+// .container (which wraps the header AND .posmain) is the flex app shell: the header
+// takes its natural height (the dark top bar wraps into two rows on a narrow phone)
+// and .posmain takes exactly the rest of the viewport, so nothing at the bottom is
+// clipped and page scrolling (which stole the category tabs) is never needed. No intermediate cache (browser, LiteSpeed or an old service
 // worker) can serve a document body stale, but every one of them could serve the
 // linked pos11.css.php from before 1.1 and break the layout silently. This block is
 // the last declaration source in the head, so it also repairs a screen on which an
@@ -185,11 +186,12 @@ top_htmlhead($head, $title, $disablejs, $disablehead, $arrayofjs, $arrayofcss);
 // (colors, sizes, animations) on top of this guaranteed structure.
 print '<style type="text/css" id="fluxpos-criticallayout">'."\n";
 print '/* FluxPos critical layout inline - always mirror the two-column structure of pos11.css.php */'."\n";
-print 'body.bodyfluxpos{display:flex;flex-direction:column;height:100%;}'."\n";
+print 'body.bodyfluxpos{height:100%;}'."\n";
 print '@supports (height: 100dvh){body.bodyfluxpos{height:100dvh;}}'."\n";
-print '.bodyfluxpos>.container,.bodyfluxpos>.header{flex:0 0 auto;}'."\n";
+print 'body.bodyfluxpos>.container{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;}'."\n";
+print '.bodyfluxpos .header{flex:0 0 auto;}'."\n";
 print '.posmain{display:flex;flex-direction:row;align-items:stretch;width:100%;height:100%;overflow:hidden;box-sizing:border-box;}'."\n";
-print '.bodyfluxpos>.posmain{flex:1 1 auto;min-height:0;height:auto;}'."\n";
+print '.bodyfluxpos .posmain{flex:1 1 auto;min-height:0;height:auto;}'."\n";
 print '.posmain.posmainwithhead{padding-top:9px;}'."\n";
 print '.posmain .posleft{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;height:100%;overflow:hidden;box-sizing:border-box;}'."\n";
 print '.posmain .cartcolumn{display:flex;flex-direction:column;flex:0 0 clamp(300px,30%,460px);height:100%;overflow:hidden;box-sizing:border-box;border-left:1px solid #DDD;}'."\n";
