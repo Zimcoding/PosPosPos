@@ -53,6 +53,7 @@ require_once DOL_DOCUMENT_ROOT.'/core/class/hookmanager.class.php';
 require_once DOL_DOCUMENT_ROOT.'/compta/facture/class/facture.class.php';
 require_once DOL_DOCUMENT_ROOT.'/compta/paiement/class/paiement.class.php';
 require_once DOL_DOCUMENT_ROOT.'/contact/class/contact.class.php';
+require_once __DIR__.'/lib/fluxpos.lib.php'; // 1.8.21: fluxposLogAction()
 /**
  * @var Conf $conf
  * @var DoliDB $db
@@ -473,6 +474,8 @@ if (empty($reshook)) {
 						//setEventMessages($payment->error, $payment->errors, 'error');
 						dol_htmloutput_mesg($payment->error, $payment->errors, 'error', 1);
 					} else {
+						// 1.8.21: the payment is logged with the user and the payment mode
+						fluxposLogAction('pay', $invoice->id, $paycode.' '.$amountofpayment);
 						//setEventMessages(null, $payment->warnings, 'warnings');
 						if (!empty($payment->warnings)) {
 							dol_htmloutput_mesg('', $payment->warnings, 'warning', 1);
@@ -578,6 +581,8 @@ if (empty($reshook)) {
 		$creditnote->fk_facture_source = $placeid;
 
 		$creditnote->create($user);
+		// 1.8.21: the refund is logged with the user who made it
+		fluxposLogAction('refund', $placeid, 'credit note '.($creditnote->ref != '' ? $creditnote->ref : $creditnote->id));
 
 		$fk_parent_line = 0; // Initialise
 
@@ -845,6 +850,8 @@ if (empty($reshook)) {
 
 			if (!$error) {
 				$db->commit();
+				// 1.8.21: the creation of the receipt is logged with the user, terminal and place
+				fluxposLogAction('create', $placeid, '(PROV-POS'.$_SESSION["fluxposterminal"].'-'.$place.')');
 			} else {
 				$db->rollback();
 			}
@@ -1179,6 +1186,8 @@ if (empty($reshook)) {
 				if ($resultdelete < 0) {
 					dol_htmloutput_errors($invoice->error, $invoice->errors, 1);
 				} else {
+					// 1.8.21: the emptied receipt is logged with the user who emptied it
+					fluxposLogAction('empty', 0, $invoice->ref);
 					// The place has no draft anymore: the current cart of the page becomes
 					// an empty new sale with the default thirdparty of the terminal.
 					$placeid = 0;
