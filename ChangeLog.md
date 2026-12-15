@@ -1,3 +1,9 @@
+## 1.8.21
+
+- New (**action log: who did what on the receipts**): the module now records the actions applied to a receipt - **created**, **payment taken**, **refund**, **emptied** and **transferred to another terminal** - with the user, the terminal, the place, the moment and free details (ref, payment mode, old/new terminal). The new table `llx_fluxpos_log` is created when the module is activated, and also on the fly after a plain file update; logging is best effort and can never block a sale. The entries are shown in the new **Action log** tab of the module setup (admins), filterable by action, each receipt linked to its invoice card. Note: the user is the Dolibarr login of the terminal - if all terminals share one login, the terminal column tells the sessions apart.
+- Service worker cache renewed (`fluxpos-offline-v35`).
+- Module version 1.8.21.
+
 ## 1.8.20
 
 - Fix (**the terminal name in the transfer popup was shown as PHP code**): the popup asked "Transfer the open receipt to .dol_escape_js($fluxposTerminalName).?" for every terminal except the first - a missing closing quote in the button line of the terminal popup left the concatenation inside the string, so the function was printed literally instead of called. The real terminal name is now passed to FluxPosAskTransfer() again.

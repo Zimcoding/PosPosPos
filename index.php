@@ -108,6 +108,9 @@ if ($setterminal > 0) {
 			$sqlUpdateRef .= " SET ref = '".$db->escape($fluxposNewRef)."', pos_source = ".((int) $setterminal);
 			$sqlUpdateRef .= " WHERE rowid = ".$fluxposTransferId;
 			$db->query($sqlUpdateRef);
+			// 1.8.21: the transfer of the receipt is logged with the user, both terminals and the place
+			require_once __DIR__.'/lib/fluxpos.lib.php';
+			fluxposLogAction('transfer', $fluxposTransferId, 'from terminal '.$fluxposOldTerm.' to terminal '.$setterminal.', place '.$fluxposTransferPlace.', ref '.$fluxposNewRef);
 		}
 	}
 	$_SESSION["fluxposterminal"] = (int) $setterminal;

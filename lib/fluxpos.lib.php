@@ -69,6 +69,11 @@ function fluxpos_admin_prepare_head()
 		$h++;
 	}
 
+	$head[$h][0] = dol_buildpath('/fluxpos/admin/audit.php', 1);
+	$head[$h][1] = $langs->trans("FluxPosAuditLog");
+	$head[$h][2] = 'audit';
+	$h++;
+
 	/*
 	$head[$h][0] = dol_buildpath('/fluxpos/admin/other.php', 1);
 	$head[$h][1] = $langs->trans("About");
@@ -193,4 +198,52 @@ function fluxposCopyNumberingToTakePOS($db)
 	dol_syslog(__FUNCTION__." TAKEPOS_REF_ADDON = ".$target.($reg[1] == 'universal' ? ", mask ".getDolGlobalString('FLUXPOS_REF_UNIVERSAL_MASK') : ''), LOG_INFO);
 
 	return 1;
+}
+
+/**
+ * 1.8.21: record an action on a receipt (who did what): creation, payment, refund,
+ * emptied cart, transfer between terminals. Shown in admin/audit.php (the Action log
+ * tab of the module setup). Best effort: a logging problem never breaks the sale
+ * flow, and the table is created on the fly when it is missing, so the log also
+ * works right after a plain file update without reactivating the module.
+ *
+ * @param  string $action    Action code: create, empty, pay, refund, transfer
+ * @param  int    $fkfacture Id of the receipt (0 when it does not exist anymore)
+ * @param  string $details   Free details (ref, payment mode, ...)
+ * @return void
+ */
+function fluxposLogAction($action, $fkfacture = 0, $details = '')
+{
+	global $conf, $db, $user;
+
+	$terminal = '';
+	if (!empty($_SESSION["fluxposterminal"])) {
+		$terminal = (string) (int) $_SESSION["fluxposterminal"];
+	}
+	$place = GETPOST('place', 'aZ09');
+
+	$sqlInsert = "INSERT INTO ".MAIN_DB_PREFIX."fluxpos_log";
+	$sqlInsert .= " (entity, date_creation, fk_user_creat, fk_facture, terminal, place, action, details)";
+	$sqlInsert .= " VALUES (".((int) $conf->entity).", '".$db->idate(dol_now())."', ".((int) $user->id).", ".((int) $fkfacture).", '".$db->escape($terminal)."', '".$db->escape($place)."', '".$db->escape($action)."', '".$db->escape(dol_trunc($details, 255))."')";
+	$resql = $db->query($sqlInsert);
+	if (!$resql) {
+		// The module was updated by files only and never reactivated: create the
+		// table now (same structure as sql/llx_fluxpos_log.sql) and try once more
+		$sqlCreate = "CREATE TABLE IF NOT EXISTS ".MAIN_DB_PREFIX."fluxpos_log (";
+		$sqlCreate .= " rowid integer AUTO_INCREMENT PRIMARY KEY,";
+		$sqlCreate .= " entity integer DEFAULT 1 NOT NULL,";
+		$sqlCreate .= " date_creation datetime NOT NULL,";
+		$sqlCreate .= " fk_user_creat integer,";
+		$sqlCreate .= " fk_facture integer,";
+		$sqlCreate .= " terminal varchar(16),";
+		$sqlCreate .= " place varchar(64),";
+		$sqlCreate .= " action varchar(32) NOT NULL,";
+		$sqlCreate .= " details varchar(255)";
+		$sqlCreate .= ") ENGINE=innodb";
+		$db->query($sqlCreate);
+		$resql = $db->query($sqlInsert);
+	}
+	if (!$resql) {
+		dol_syslog('fluxposLogAction: cannot log action '.$action.': '.$db->lasterror(), LOG_WARNING);
+	}
 }
