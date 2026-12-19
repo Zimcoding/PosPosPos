@@ -62,6 +62,7 @@ $actions = array(
 	'refund' => $langs->trans("FluxPosAuditActionRefund"),
 	'empty' => $langs->trans("FluxPosAuditActionEmpty"),
 	'transfer' => $langs->trans("FluxPosAuditActionTransfer"),
+	'source' => $langs->trans("FluxPosAuditActionSource"),
 );
 
 print '<form method="GET" action="'.$_SERVER["PHP_SELF"].'">';

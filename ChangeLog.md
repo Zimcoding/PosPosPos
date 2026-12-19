@@ -1,3 +1,9 @@
+## 1.8.23
+
+- New (**the receipt/invoice decision is logged**): every time a sale is about to be numbered, the decision (receipt = TakePOS numbering, or invoice = invoice numbering) is written to the Action log as a **"Receipt or invoice decided"** entry with the customer of the draft, whether a VAT number was found on that customer, the decision itself and the point of sale it had before. The **Receipt created** entries now also show the chosen source and the customer. This makes a wrong numbering diagnosable from the Action log tab alone: it shows whether the draft still carried another customer (the terminal default) or whether the sale reached the numbering as an invoice.
+- Service worker cache renewed (`fluxpos-offline-v37`).
+- Module version 1.8.23.
+
 ## 1.8.22
 
 - Fix (**the till made invoices instead of receipts**): the classic till flow (invoice.php) created every sale with point of sale 'fluxpos' and never corrected it, so a sale for a customer **without** VAT number was numbered with the invoice numbering on validation instead of the receipt numbering - it became an invoice instead of a bon. The sync path already applied the receipt/invoice rule; now the till does the same: the rule (customer **with** VAT number = invoice, **without** = receipt) is applied when the draft is created, again just before the number is given (both validation paths), and on credit notes created on the till (the module trigger stays as the backstop for credit notes made in the back office). Open drafts made meanwhile are converted by `sql/update_1.8.22.sql` (same rule as `update_1.8.4.sql`, safe to run again, validated sales are not touched).

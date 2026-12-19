@@ -318,3 +318,4 @@ FluxPosAuditActionRefund=Refund
 FluxPosAuditActionEmpty=Receipt emptied
 FluxPosAuditActionTransfer=Transferred to another terminal
 FluxPosAuditNoEntries=No actions logged yet.
+FluxPosAuditActionSource=Receipt or invoice decided
