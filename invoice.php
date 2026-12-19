@@ -858,7 +858,7 @@ if (empty($reshook)) {
 			if (!$error) {
 				$db->commit();
 				// 1.8.21: the creation of the receipt is logged with the user, terminal and place
-				fluxposLogAction('create', $placeid, '(PROV-POS'.$_SESSION["fluxposterminal"].'-'.$place.')');
+				fluxposLogAction('create', $placeid, '(PROV-POS'.$_SESSION["fluxposterminal"].'-'.$place.')'.', source '.$invoice->module_source.', customer '.$invoice->socid);
 			} else {
 				$db->rollback();
 			}

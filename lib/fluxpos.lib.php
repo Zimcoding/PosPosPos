@@ -158,6 +158,19 @@ function fluxposApplySaleSource($db, $invoice)
 		return;
 	}
 	$source = fluxposSaleSource($db, $invoice->socid);
+	// 1.8.23: make the decision visible in the action log (also when nothing changes):
+	// the entry shows the customer of the draft, whether a VAT number was found and
+	// which point of sale (receipt numbering or invoice numbering) the number will use
+	$auditvat = '';
+	if ((int) $invoice->socid > 0) {
+		$resqlvat = $db->query("SELECT tva_intra FROM ".MAIN_DB_PREFIX."societe WHERE rowid = ".((int) $invoice->socid));
+		if ($resqlvat && ($objvat = $db->fetch_object($resqlvat))) {
+			$auditvat = trim((string) $objvat->tva_intra);
+		}
+	}
+	if (function_exists('fluxposLogAction')) {
+		fluxposLogAction('source', (int) $invoice->id, 'customer '.((int) $invoice->socid).', vat '.($auditvat != '' ? 'yes' : 'no').', source '.$source.($source != $invoice->module_source ? ' (was '.$invoice->module_source.')' : ''));
+	}
 	if ($source != $invoice->module_source) {
 		$db->query("UPDATE ".MAIN_DB_PREFIX."facture SET module_source = '".$db->escape($source)."' WHERE rowid = ".((int) $invoice->id));
 		dol_syslog(__FUNCTION__." sale ".$invoice->id." customer ".$invoice->socid." point of sale ".$invoice->module_source." -> ".$source, LOG_DEBUG);
