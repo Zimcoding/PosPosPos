@@ -1,3 +1,9 @@
+## 1.8.22
+
+- Fix (**the till made invoices instead of receipts**): the classic till flow (invoice.php) created every sale with point of sale 'fluxpos' and never corrected it, so a sale for a customer **without** VAT number was numbered with the invoice numbering on validation instead of the receipt numbering - it became an invoice instead of a bon. The sync path already applied the receipt/invoice rule; now the till does the same: the rule (customer **with** VAT number = invoice, **without** = receipt) is applied when the draft is created, again just before the number is given (both validation paths), and on credit notes created on the till (the module trigger stays as the backstop for credit notes made in the back office). Open drafts made meanwhile are converted by `sql/update_1.8.22.sql` (same rule as `update_1.8.4.sql`, safe to run again, validated sales are not touched).
+- Service worker cache renewed (`fluxpos-offline-v36`).
+- Module version 1.8.22.
+
 ## 1.8.21
 
 - New (**action log: who did what on the receipts**): the module now records the actions applied to a receipt - **created**, **payment taken**, **refund**, **emptied** and **transferred to another terminal** - with the user, the terminal, the place, the moment and free details (ref, payment mode, old/new terminal). The new table `llx_fluxpos_log` is created when the module is activated, and also on the fly after a plain file update; logging is best effort and can never block a sale. The entries are shown in the new **Action log** tab of the module setup (admins), filterable by action, each receipt linked to its invoice card. Note: the user is the Dolibarr login of the terminal - if all terminals share one login, the terminal column tells the sessions apart.

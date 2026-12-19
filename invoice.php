@@ -417,6 +417,8 @@ if (empty($reshook)) {
 		} elseif (isModEnabled('stock') && !isModEnabled('productbatch') && $allowstockchange) {
 			// Validation of invoice with change into stock when product/lot module is NOT enabled and stock change NOT disabled.
 			// The case for isModEnabled('productbatch') is processed few lines later.
+			// 1.8.22: receipt or invoice by the current customer (VAT number = invoice), before the number is given
+			fluxposApplySaleSource($db, $invoice);
 			$savconst = getDolGlobalString('STOCK_CALCULATE_ON_BILL');
 
 			$conf->global->STOCK_CALCULATE_ON_BILL = 1;	// To force the change of stock during invoice validation
@@ -433,6 +435,8 @@ if (empty($reshook)) {
 			$conf->global->STOCK_CALCULATE_ON_BILL = $savconst;
 		} else {
 			// Validation of invoice with no change into stock (because param $idwarehouse is not fill)
+			// 1.8.22: receipt or invoice by the current customer (VAT number = invoice), before the number is given
+			fluxposApplySaleSource($db, $invoice);
 			dol_syslog("Call validate on invoice ".$invoice->ref, LOG_DEBUG);
 			$res = $invoice->validate($user);
 			if ($res < 0) {
@@ -575,7 +579,7 @@ if (empty($reshook)) {
 		$creditnote = new Facture($db);
 		$creditnote->socid = $invoice->socid;
 		$creditnote->date = dol_now();
-		$creditnote->module_source = 'fluxpos';
+		$creditnote->module_source = fluxposSaleSource($db, $creditnote->socid); // 1.8.22: a credit note of a receipt is a receipt
 		$creditnote->pos_source =  isset($_SESSION["fluxposterminal"]) ? $_SESSION["fluxposterminal"] : '' ;
 		$creditnote->type = Facture::TYPE_CREDIT_NOTE;
 		$creditnote->fk_facture_source = $placeid;
@@ -822,7 +826,10 @@ if (empty($reshook)) {
 		print dol_print_date($db->idate($invoice->date, 'gmt'), 'dayhour', 'gmt').'<br>';
 		*/
 
-		$invoice->module_source = 'fluxpos';
+		// 1.8.22: receipt or invoice from the start (same rule as the sync path): customer
+		// with VAT number = invoice ('fluxpos', invoice numbering), without = receipt
+		// ('takepos', TakePOS numbering = the receipt mask of the FluxPos setup)
+		$invoice->module_source = fluxposSaleSource($db, $invoice->socid);
 		$invoice->pos_source =  isset($_SESSION["fluxposterminal"]) ? $_SESSION["fluxposterminal"] : '' ;
 		$invoice->entity = !empty($_SESSION["fluxposinvoiceentity"]) ? $_SESSION["fluxposinvoiceentity"] : $conf->entity;
 
